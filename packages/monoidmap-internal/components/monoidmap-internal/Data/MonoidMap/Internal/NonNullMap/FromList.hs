@@ -7,7 +7,7 @@
 -- Provides alternative implementations of @fromList@.
 --
 module Data.MonoidMap.Internal.NonNullMap.FromList
-    ( fromList_flip_filter_if_any_null
+    ( fromList_foldl1_fromListWith
     )
     where
 
@@ -22,8 +22,8 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
 
 import qualified Data.Map.Strict as Map
 
-fromList_flip_filter_if_any_null
+fromList_foldl1_fromListWith
     :: (Ord k, MonoidNull v) => [(k, v)] -> NonNullMap k v
-fromList_flip_filter_if_any_null =
+fromList_foldl1_fromListWith =
     fromMap_filter_if_any_null . Map.fromListWith (flip (<>))
-{-# INLINE fromList_flip_filter_if_any_null #-}
+{-# INLINE fromList_foldl1_fromListWith #-}
