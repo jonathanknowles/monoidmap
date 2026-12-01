@@ -283,8 +283,20 @@ main = do
         :: (Ord k, MonoidNull v)
         => [(String, [(k, v)] -> MMap.NonNullMap k v)]
     fromListImplementations =
-        [ ( "fromList_flip_filter_if_any_null"
-          , MMap.fromList_flip_filter_if_any_null
+        [ ( "fromList_foldl1_fromListWith"
+          , MMap.fromList_foldl1_fromListWith
+          )
+        , ( "fromList_foldr1_fromListWith_List"
+          , MMap.fromList_foldr1_fromListWith_List
+          )
+        , ( "fromList_foldr1_fromListWith_Seq"
+          , MMap.fromList_foldr1_fromListWith_Seq
+          )
+        , ( "fromList_foldr1_insertWith_List"
+          , MMap.fromList_foldr1_insertWith_List
+          )
+        , ( "fromList_foldr1_insertWith_Seq"
+          , MMap.fromList_foldr1_insertWith_Seq
           )
         ]
     {-# INLINE fromListImplementations #-}
