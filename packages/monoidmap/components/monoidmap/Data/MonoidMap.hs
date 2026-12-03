@@ -889,16 +889,35 @@ empty = MonoidMap Map.empty
 -- | \(O(n \log n)\). Constructs a 'MonoidMap' from a list of key-value pairs.
 --
 -- If the list contains more than one value for the same key, values are
--- combined together in the order that they appear with the '(<>)' operator.
---
--- Satisfies the following property for all possible keys __@k@__:
+-- combined together with the '(<>)' operator. The result satisfies the
+-- following property for all possible keys __@k@__:
 --
 -- @
--- 'get' k ('fromList' kvs) '=='
---     'foldMap' 'snd' ('L.filter' (('==' k) . 'fst') kvs)
+-- 'get' k ('fromList' kvs) '==' 'mconcat' [vi | (ki, vi) \<- kvs, ki '==' k]
 -- @
 --
--- Satisfies the following round-trip property:
+-- This function is a monoid homomorphism:
+--
+-- @
+-- 'fromList' 'mempty'         '==' 'mempty'
+-- 'fromList' (kvs1 '<>' kvs2) '==' 'fromList' kvs1 '<>' 'fromList' kvs2
+-- @
+--
+-- Constructing a map from a singleton list is equivalent to constructing a
+-- singleton map:
+--
+-- @
+-- 'fromList' [(k, v)] '==' 'singleton' k v
+-- @
+--
+-- Constructing a map from a list is equivalent to combining together
+-- the 'singleton' maps for all key-value pairs in the list:
+--
+-- @
+-- 'fromList' '==' 'foldMap' ('uncurry' 'singleton')
+-- @
+--
+-- Converting a map to a list and back again yields the original map:
 --
 -- @
 -- 'fromList' ('toList' m) '==' m
