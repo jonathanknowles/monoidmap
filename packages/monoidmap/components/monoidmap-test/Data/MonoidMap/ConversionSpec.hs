@@ -1,3 +1,5 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+
 {- HLINT ignore "Redundant bracket" -}
 {- HLINT ignore "Use camelCase" -}
 {- HLINT ignore "Use null" -}
@@ -57,6 +59,21 @@ specFor = makeSpec $ do
     describe "Conversion to and from lists" $ do
         it "prop_fromList_get" $
             prop_fromList_get
+                @k @v & property
+        it "prop_fromList_get_mconcat" $
+            prop_fromList_get_mconcat
+                @k @v & property
+        it "prop_fromList_mempty" $
+            prop_fromList_mempty
+                @k @v & property
+        it "prop_fromList_mappend" $
+            prop_fromList_mappend
+                @k @v & property
+        it "prop_fromList_singleton" $
+            prop_fromList_singleton
+                @k @v & property
+        it "prop_fromList_foldMap_singleton" $
+            prop_fromList_foldMap_singleton
                 @k @v & property
         it "prop_fromList_toMap" $
             prop_fromList_toMap
@@ -121,6 +138,75 @@ prop_fromList_get kvs k =
   where
     matchingKeyCount =
         length $ filter ((== k) . fst) kvs
+
+prop_fromList_get_mconcat
+    :: Test k v => [(k, v)] -> k -> Property
+prop_fromList_get_mconcat kvs k =
+    MonoidMap.get k (MonoidMap.fromList kvs)
+        ===
+        mconcat [vi | (ki, vi) <- kvs, ki == k]
+    & cover 2
+        (matchingKeyCount == 0)
+        "matchingKeyCount == 0"
+    & cover 2
+        (matchingKeyCount == 1)
+        "matchingKeyCount == 1"
+    & cover 2
+        (matchingKeyCount == 2)
+        "matchingKeyCount == 2"
+    & cover 2
+        (matchingKeyCount >= 3)
+        "matchingKeyCount >= 3"
+  where
+    matchingKeyCount =
+        length $ filter ((== k) . fst) kvs
+
+prop_fromList_mempty
+    :: forall k v. Test k v => Property
+prop_fromList_mempty =
+    MonoidMap.fromList @k @v mempty === mempty
+
+prop_fromList_mappend
+    :: Test k v => [(k, v)] -> [(k, v)] -> Property
+prop_fromList_mappend kvs1 kvs2 =
+    MonoidMap.fromList (kvs1 <> kvs2)
+        ===
+        MonoidMap.fromList kvs1 <> MonoidMap.fromList kvs2
+    & cover 2
+        (Set.disjoint ks1 ks2)
+        "Set.disjoint ks1 ks2"
+    & cover 2
+        (not (Set.disjoint ks1 ks2))
+        "not (Set.disjoint ks1 ks2)"
+  where
+    ks1 = Set.fromList (fst <$> kvs1)
+    ks2 = Set.fromList (fst <$> kvs2)
+
+prop_fromList_singleton
+    :: Test k v => k -> v -> Property
+prop_fromList_singleton k v =
+    MonoidMap.fromList [(k, v)] === MonoidMap.singleton k v
+    & cover 2
+        (v == mempty)
+        "v == mempty"
+    & cover 2
+        (v /= mempty)
+        "v /= mempty"
+
+prop_fromList_foldMap_singleton
+    :: Test k v => [(k, v)] -> Property
+prop_fromList_foldMap_singleton kvs =
+    MonoidMap.fromList kvs
+        ===
+        F.foldMap (uncurry MonoidMap.singleton) kvs
+    & cover 2
+        (distinctKeyCount == length kvs)
+        "distinctKeyCount == length kvs"
+    & cover 2
+        (distinctKeyCount /= length kvs)
+        "distinctKeyCount /= length kvs"
+  where
+    distinctKeyCount = Set.size (Set.fromList (fst <$> kvs))
 
 prop_fromList_toMap
     :: Test k v => [(k, v)] -> Property
