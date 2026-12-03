@@ -63,6 +63,7 @@ spec = describe "Examples" $ do
     describe "Conversion" $ do
 
         exampleSpec_fromList_String
+        exampleSpec_fromListWith_String
         exampleSpec_toList_String
 
     describe "Comparison" $ do
@@ -175,6 +176,24 @@ exampleData_fromList_String :: UnitTestData1
 exampleData_fromList_String = unitTestData1
     [ ( [(1, "a"), (2, "x"), (1, "b"), (2, "y"), (1, "c"), (2, "z")]
       , [(1, "abc"), (2, "xyz")]
+      )
+    ]
+
+exampleSpec_fromListWith_String :: Spec
+exampleSpec_fromListWith_String = unitTestSpec
+    "MonoidMap.fromListWith (String)"
+    "MonoidMap.fromListWith"
+    (MonoidMap.fromListWith f)
+    (exampleData_fromListWith_String)
+  where
+    f a b = a <> "+" <> b
+
+exampleData_fromListWith_String :: UnitTestData1
+    [(Int, String)]
+    (MonoidMap Int String)
+exampleData_fromListWith_String = unitTestData1
+    [ ( [(1, "a"), (2, "x"), (1, "b"), (2, "y"), (1, "c"), (2, "z")]
+      , [(1, "a+b+c"), (2, "x+y+z")]
       )
     ]
 

@@ -90,6 +90,12 @@ specFor = makeSpec $ do
         it "prop_fromListWith_get" $
             prop_fromListWith_get
                 @k @v & property
+        it "prop_fromListWith_get_foldl1" $
+            prop_fromListWith_get_foldl1
+                @k @v & property
+        it "prop_fromListWith_mappend_fromList" $
+            prop_fromListWith_mappend_fromList
+                @k @v & property
 
     describe "Conversion to and from ordinary maps" $ do
         it "prop_fromMap_get" $
@@ -275,6 +281,43 @@ prop_fromListWith_get (applyFun2 -> f) kvs k =
   where
     matchingKeyCount =
         length $ filter ((== k) . fst) kvs
+
+prop_fromListWith_get_foldl1
+    :: Test k v => Fun (v, v) v -> [(k, v)] -> k -> Property
+prop_fromListWith_get_foldl1 (applyFun2 -> f) kvs k =
+    MonoidMap.get k (MonoidMap.fromListWith f kvs)
+        ===
+        combine [vi | (ki, vi) <- kvs, ki == k]
+    & cover 2
+        (matchingKeyCount == 0)
+        "matchingKeyCount == 0"
+    & cover 2
+        (matchingKeyCount == 1)
+        "matchingKeyCount == 1"
+    & cover 2
+        (matchingKeyCount == 2)
+        "matchingKeyCount == 2"
+    & cover 2
+        (matchingKeyCount >= 3)
+        "matchingKeyCount >= 3"
+  where
+    combine [] = mempty
+    combine vs = foldl1 f vs
+    matchingKeyCount =
+        length $ filter ((== k) . fst) kvs
+
+prop_fromListWith_mappend_fromList
+    :: Test k v => [(k, v)] -> Property
+prop_fromListWith_mappend_fromList kvs =
+    MonoidMap.fromListWith (<>) kvs === MonoidMap.fromList kvs
+    & cover 2
+        (distinctKeyCount == length kvs)
+        "distinctKeyCount == length kvs"
+    & cover 2
+        (distinctKeyCount /= length kvs)
+        "distinctKeyCount /= length kvs"
+  where
+    distinctKeyCount = Set.size (Set.fromList (fst <$> kvs))
 
 --------------------------------------------------------------------------------
 -- Conversion to and from ordinary maps

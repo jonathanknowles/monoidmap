@@ -247,7 +247,6 @@ import qualified Data.Bifunctor as B
 import qualified Data.Foldable as F
 import qualified Data.Group as C
 import qualified Data.List as L
-import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
 import qualified Data.Monoid.GCD as C
 import qualified Data.Monoid.LCM as C
@@ -942,15 +941,33 @@ fromList = fromNonNullMap . NonNullMap.fromList
 --   with a combining function for values.
 --
 -- If the list contains more than one value for the same key, values are
--- combined together in the order that they appear with the given combining
--- function.
---
--- Satisfies the following property for all possible keys __@k@__:
+-- combined together with the given function. The result satisfies the
+-- following property for all possible keys __@k@__:
 --
 -- @
 -- 'get' k ('fromListWith' f kvs) '=='
---     'maybe' 'mempty' ('F.foldl1' f)
---         ('NE.nonEmpty' ('snd' '<$>' 'L.filter' (('==' k) . 'fst') kvs))
+--     combine [vi | (ki, vi) \<- kvs, ki '==' k]
+--   where
+--     combine [] = 'mempty'
+--     combine vs = 'foldl1' f vs
+-- @
+--
+-- Constructing a map with '(<>)' as the combining function is equivalent to
+-- using 'fromList':
+--
+-- @
+-- 'fromListWith' ('<>') '==' 'fromList'
+-- @
+--
+-- === __Examples__
+--
+-- With 'String' values, joined together with a separator:
+--
+-- @
+-- >>> f a b = a '<>' "+" '<>' b
+-- >>> kvs = [(1, "a"), (2, "x"), (1, "b"), (2, "y"), (1, "c"), (2, "z")]
+-- >>> 'fromListWith' f kvs
+-- 'fromList' [(1, "a+b+c"), (2, "x+y+z")]
 -- @
 --
 -- @since 0.0.0.0
