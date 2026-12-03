@@ -72,6 +72,9 @@ specFor = makeSpec $ do
         it "prop_fromList_singleton" $
             prop_fromList_singleton
                 @k @v & property
+        it "prop_fromList_foldMap_singleton" $
+            prop_fromList_foldMap_singleton
+                @k @v & property
         it "prop_fromList_toMap" $
             prop_fromList_toMap
                 @k @v & property
@@ -189,6 +192,21 @@ prop_fromList_singleton k v =
     & cover 2
         (v /= mempty)
         "v /= mempty"
+
+prop_fromList_foldMap_singleton
+    :: Test k v => [(k, v)] -> Property
+prop_fromList_foldMap_singleton kvs =
+    MonoidMap.fromList kvs
+        ===
+        F.foldMap (uncurry MonoidMap.singleton) kvs
+    & cover 2
+        (distinctKeyCount == length kvs)
+        "distinctKeyCount == length kvs"
+    & cover 2
+        (distinctKeyCount /= length kvs)
+        "distinctKeyCount /= length kvs"
+  where
+    distinctKeyCount = Set.size (Set.fromList (fst <$> kvs))
 
 prop_fromList_toMap
     :: Test k v => [(k, v)] -> Property
