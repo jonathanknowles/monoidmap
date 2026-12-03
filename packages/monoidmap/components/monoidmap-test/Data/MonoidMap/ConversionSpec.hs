@@ -69,6 +69,9 @@ specFor = makeSpec $ do
         it "prop_fromList_mappend" $
             prop_fromList_mappend
                 @k @v & property
+        it "prop_fromList_singleton" $
+            prop_fromList_singleton
+                @k @v & property
         it "prop_fromList_toMap" $
             prop_fromList_toMap
                 @k @v & property
@@ -175,6 +178,17 @@ prop_fromList_mappend kvs1 kvs2 =
   where
     ks1 = Set.fromList (fst <$> kvs1)
     ks2 = Set.fromList (fst <$> kvs2)
+
+prop_fromList_singleton
+    :: Test k v => k -> v -> Property
+prop_fromList_singleton k v =
+    MonoidMap.fromList [(k, v)] === MonoidMap.singleton k v
+    & cover 2
+        (v == mempty)
+        "v == mempty"
+    & cover 2
+        (v /= mempty)
+        "v /= mempty"
 
 prop_fromList_toMap
     :: Test k v => [(k, v)] -> Property
