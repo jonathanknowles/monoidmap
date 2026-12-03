@@ -77,7 +77,12 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
 --
 fromList :: (Ord k, MonoidNull v) => [(k, v)] -> NonNullMap k v
 fromList = fromList_foldl1_fromListWith
-{-# INLINE fromList #-}
+{-# INLINE [1] fromList #-}
+
+{-# RULES
+"NonNullMap.fromList/List"
+    fromList = fromListOfLists :: Ord k => [(k, [v])] -> NonNullMap k [v]
+#-}
 
 -- | An implementation of 'fromList' optimised for list values.
 --
