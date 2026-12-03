@@ -66,6 +66,9 @@ specFor = makeSpec $ do
         it "prop_fromList_mempty" $
             prop_fromList_mempty
                 @k @v & property
+        it "prop_fromList_mappend" $
+            prop_fromList_mappend
+                @k @v & property
         it "prop_fromList_toMap" $
             prop_fromList_toMap
                 @k @v & property
@@ -156,6 +159,22 @@ prop_fromList_mempty
     :: forall k v. Test k v => Property
 prop_fromList_mempty =
     MonoidMap.fromList @k @v mempty === mempty
+
+prop_fromList_mappend
+    :: Test k v => [(k, v)] -> [(k, v)] -> Property
+prop_fromList_mappend kvs1 kvs2 =
+    MonoidMap.fromList (kvs1 <> kvs2)
+        ===
+        MonoidMap.fromList kvs1 <> MonoidMap.fromList kvs2
+    & cover 2
+        (Set.disjoint ks1 ks2)
+        "Set.disjoint ks1 ks2"
+    & cover 2
+        (not (Set.disjoint ks1 ks2))
+        "not (Set.disjoint ks1 ks2)"
+  where
+    ks1 = Set.fromList (fst <$> kvs1)
+    ks2 = Set.fromList (fst <$> kvs2)
 
 prop_fromList_toMap
     :: Test k v => [(k, v)] -> Property
