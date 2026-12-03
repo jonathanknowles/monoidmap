@@ -58,6 +58,9 @@ specFor = makeSpec $ do
         it "prop_fromList_get" $
             prop_fromList_get
                 @k @v & property
+        it "prop_fromList_get_mconcat" $
+            prop_fromList_get_mconcat
+                @k @v & property
         it "prop_fromList_toMap" $
             prop_fromList_toMap
                 @k @v & property
@@ -106,6 +109,28 @@ prop_fromList_get kvs k =
     MonoidMap.get k (MonoidMap.fromList kvs)
         ===
         F.foldMap snd (filter ((== k) . fst) kvs)
+    & cover 2
+        (matchingKeyCount == 0)
+        "matchingKeyCount == 0"
+    & cover 2
+        (matchingKeyCount == 1)
+        "matchingKeyCount == 1"
+    & cover 2
+        (matchingKeyCount == 2)
+        "matchingKeyCount == 2"
+    & cover 2
+        (matchingKeyCount >= 3)
+        "matchingKeyCount >= 3"
+  where
+    matchingKeyCount =
+        length $ filter ((== k) . fst) kvs
+
+prop_fromList_get_mconcat
+    :: Test k v => [(k, v)] -> k -> Property
+prop_fromList_get_mconcat kvs k =
+    MonoidMap.get k (MonoidMap.fromList kvs)
+        ===
+        mconcat [vi | (ki, vi) <- kvs, ki == k]
     & cover 2
         (matchingKeyCount == 0)
         "matchingKeyCount == 0"
