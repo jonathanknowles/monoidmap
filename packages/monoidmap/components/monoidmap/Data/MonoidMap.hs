@@ -945,8 +945,7 @@ fromList = fromNonNullMap . NonNullMap.fromList
 -- following property for all possible keys __@k@__:
 --
 -- @
--- 'get' k ('fromListWith' f kvs) '=='
---     combine [vi | (ki, vi) \<- kvs, ki '==' k]
+-- 'get' k ('fromListWith' f kvs) '==' combine [vi | (ki, vi) <- kvs, ki '==' k]
 --   where
 --     combine [] = 'mempty'
 --     combine vs = 'foldl1' f vs
