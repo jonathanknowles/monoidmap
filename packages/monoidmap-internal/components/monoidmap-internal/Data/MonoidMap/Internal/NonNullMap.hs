@@ -1,3 +1,5 @@
+{-# LANGUAGE CPP #-}
+
 -- |
 -- Copyright: © 2022–2026 Jonathan Knowles
 -- License: Apache-2.0
@@ -18,6 +20,7 @@ module Data.MonoidMap.Internal.NonNullMap
 
     -- * Construction
     , fromList
+    , fromListOfLists
     , fromMap
     , fromMapWith
 
@@ -44,7 +47,13 @@ import Data.MonoidMap.Internal.NonNull
 import Data.MonoidMap.Internal.NonNullMap.Adjust
     ( adjust_alter )
 import Data.MonoidMap.Internal.NonNullMap.FromList
-    ( fromList_foldl1_fromListWith )
+    ( fromList_foldl1_fromListWith
+#if MIN_VERSION_containers(0,8,0)
+    , fromList_foldr1_fromListWith_List
+#else
+    , fromList_foldr1_insertWith_Seq
+#endif
+    )
 import Data.MonoidMap.Internal.NonNullMap.FromMap
     ( fromMap_filter_if_any_null )
 import Data.MonoidMap.Internal.NonNullMap.FromMapWith
@@ -69,6 +78,22 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
 fromList :: (Ord k, MonoidNull v) => [(k, v)] -> NonNullMap k v
 fromList = fromList_foldl1_fromListWith
 {-# INLINE fromList #-}
+
+-- | An implementation of 'fromList' optimised for list values.
+--
+fromListOfLists :: Ord k => [(k, [v])] -> NonNullMap k [v]
+--
+-- In version `0.8` of `containers`, `Map.fromListWith` was rewritten to use
+-- `MapBuilder`. With version `0.8` and later, benchmarks have consistently
+-- shown that constructing a map with `Map.fromListWith` is generally faster
+-- than constructing it with repeated calls to `Map.insertWith`.
+--
+#if MIN_VERSION_containers(0,8,0)
+fromListOfLists = fromList_foldr1_fromListWith_List
+#else
+fromListOfLists = fromList_foldr1_insertWith_Seq
+#endif
+{-# INLINE fromListOfLists #-}
 
 -- | Constructs a 'NonNullMap' from an ordinary 'Map', removing all
 --   'null' values.
