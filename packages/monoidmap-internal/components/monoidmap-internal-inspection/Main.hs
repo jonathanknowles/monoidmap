@@ -21,7 +21,6 @@ import Test.Inspection
     ( inspect, (===) )
 
 import qualified Data.MonoidMap.Internal.NonNullMap as NonNullMap
-import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 
 main :: IO ()
 main = pure ()
@@ -31,7 +30,7 @@ main = pure ()
 --------------------------------------------------------------------------------
 
 fromList_listValues_expected :: [(Int, [Int])] -> NonNullMap Int [Int]
-fromList_listValues_expected = FromList.fromList_foldl1_fromListWith
+fromList_listValues_expected = NonNullMap.fromListOfLists
 
 fromList_listValues_observed :: [(Int, [Int])] -> NonNullMap Int [Int]
 fromList_listValues_observed = NonNullMap.fromList
