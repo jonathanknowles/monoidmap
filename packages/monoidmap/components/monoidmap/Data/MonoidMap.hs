@@ -928,8 +928,8 @@ empty = MonoidMap Map.empty
 -- With 'String' values:
 --
 -- @
--- >>> 'fromList' [(1,"a"), (2,"x"), (1,"b"), (2,"y"), (1,"c"), (2,"z")]
--- 'fromList' [(1,"abc"), (2,"xyz")]
+-- >>> 'fromList' [(1, "a"), (2, "x"), (1, "b"), (2, "y"), (1, "c"), (2, "z")]
+-- 'fromList' [(1, "abc"), (2, "xyz")]
 -- @
 --
 -- @since 0.0.0.0
