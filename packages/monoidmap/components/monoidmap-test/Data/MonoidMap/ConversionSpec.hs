@@ -1,3 +1,5 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+
 {- HLINT ignore "Redundant bracket" -}
 {- HLINT ignore "Use camelCase" -}
 {- HLINT ignore "Use null" -}
@@ -60,6 +62,9 @@ specFor = makeSpec $ do
                 @k @v & property
         it "prop_fromList_get_mconcat" $
             prop_fromList_get_mconcat
+                @k @v & property
+        it "prop_fromList_mempty" $
+            prop_fromList_mempty
                 @k @v & property
         it "prop_fromList_toMap" $
             prop_fromList_toMap
@@ -146,6 +151,11 @@ prop_fromList_get_mconcat kvs k =
   where
     matchingKeyCount =
         length $ filter ((== k) . fst) kvs
+
+prop_fromList_mempty
+    :: forall k v. Test k v => Property
+prop_fromList_mempty =
+    MonoidMap.fromList @k @v mempty === mempty
 
 prop_fromList_toMap
     :: Test k v => [(k, v)] -> Property
