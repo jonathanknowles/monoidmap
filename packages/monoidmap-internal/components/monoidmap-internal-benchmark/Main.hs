@@ -193,10 +193,9 @@ main = do
             ]
 
     defaultMain
-        [ compareImplementations
-            ("adjust", adjustWith NonNullMap.adjust)
-            adjustCases $
-            second adjustWith <$>
+        [ compareImplementationsWith adjustWith
+            ("adjust", NonNullMap.adjust)
+            adjustCases
             Adjust.implementations
         , compareImplementations
             ("fromList", NonNullMap.fromList)
@@ -210,15 +209,13 @@ main = do
             ("fromMap", NonNullMap.fromMap)
             fromMapCases
             FromMap.implementations
-        , compareImplementations
-            ("fromMapWith", NonNullMap.fromMapWith double)
-            fromMapCases $
-            second (\f -> f double) <$>
+        , compareImplementationsWith (\f -> f double)
+            ("fromMapWith", NonNullMap.fromMapWith)
+            fromMapCases
             FromMapWith.implementations
-        , compareImplementations
-            ("get", getAll NonNullMap.get)
-            getCases $
-            second getAll <$>
+        , compareImplementationsWith getAll
+            ("get", NonNullMap.get)
+            getCases
             Get.implementations
         ]
   where
