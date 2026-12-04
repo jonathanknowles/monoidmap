@@ -373,3 +373,17 @@ compareImplementations (publicName, public) cases implementations =
         "$NF == \"" <> publicName <> "\""
         <> " && $(NF-1) == \"" <> label <> "\""
         <> " && $(NF-2) == \"" <> publicName <> "\""
+
+-- | Like 'compareImplementations', but first applies the given function to
+--   the public function and to every implementation.
+--
+compareImplementationsWith
+    :: NFData r
+    => (f -> i -> r)
+    -> (String, f)
+    -> [(String, i)]
+    -> [(String, f)]
+    -> Benchmark
+compareImplementationsWith prepare public cases implementations =
+    compareImplementations
+        (second prepare public) cases (second prepare <$> implementations)
