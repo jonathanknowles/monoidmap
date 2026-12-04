@@ -104,16 +104,17 @@ specFor = makeSpec $ do
             prop_toList_sort
                 @k @v & property
 
-    describe "fromMap" $ do
-        it "prop_fromMap_get" $
-            prop_fromMap_get
-                @k @v & property
-        it "prop_fromMap_toMap" $
-            prop_fromMap_toMap
-                @k @v & property
-        it "prop_toMap_fromMap" $
-            prop_toMap_fromMap
-                @k @v & property
+    describe "fromMap" $
+        describeAll Implementations.fromMap $ \fromMap -> do
+            it "prop_fromMap_get" $
+                prop_fromMap_get
+                    @k @v fromMap & property
+            it "prop_fromMap_toMap" $
+                prop_fromMap_toMap
+                    @k @v fromMap & property
+            it "prop_toMap_fromMap" $
+                prop_toMap_fromMap
+                    @k @v fromMap & property
 
     describe "fromMapWith" $ do
         it "prop_fromMapWith_fromMap" $
@@ -335,19 +336,19 @@ prop_fromListWith_mappend_fromList kvs =
 --------------------------------------------------------------------------------
 
 prop_fromMap_get
-    :: Test k v => Map k v -> k -> Property
-prop_fromMap_get m k =
-    MonoidMap.get k (MonoidMap.fromMap m) === Map.findWithDefault mempty k m
+    :: Test k v => (Map k v -> MonoidMap k v) -> Map k v -> k -> Property
+prop_fromMap_get fromMap m k =
+    MonoidMap.get k (fromMap m) === Map.findWithDefault mempty k m
     & cover 2
-        (MonoidMap.get k (MonoidMap.fromMap m) /= mempty)
-        "MonoidMap.get k (MonoidMap.fromMap m) /= mempty"
+        (MonoidMap.get k (fromMap m) /= mempty)
+        "MonoidMap.get k (fromMap m) /= mempty"
     & cover 0.1
-        (MonoidMap.get k (MonoidMap.fromMap m) == mempty && Map.member k m)
-        "MonoidMap.get k (MonoidMap.fromMap m) == mempty && Map.member k m"
+        (MonoidMap.get k (fromMap m) == mempty && Map.member k m)
+        "MonoidMap.get k (fromMap m) == mempty && Map.member k m"
 
 prop_fromMap_toMap
-    :: Test k v => Map k v -> Property
-prop_fromMap_toMap o =
+    :: Test k v => (Map k v -> MonoidMap k v) -> Map k v -> Property
+prop_fromMap_toMap fromMap o =
     MonoidMap.toMap m === Map.filter (/= mempty) o
     & cover 2
         (MonoidMap.nonNull m && nonNullCount m /= Map.size o)
@@ -356,7 +357,7 @@ prop_fromMap_toMap o =
         (MonoidMap.nonNull m && nonNullCount m == Map.size o)
         "MonoidMap.nonNull m && nonNullCount m == Map.size o"
   where
-    m = MonoidMap.fromMap o
+    m = fromMap o
 
 prop_fromMapWith_fromMap
     :: Test k v => Map k v -> Property
@@ -379,9 +380,9 @@ prop_fromMapWith_get (applyFun -> f) m k =
         "MonoidMap.nullKey k (MonoidMap.fromMapWith f m) && Map.member k m"
 
 prop_toMap_fromMap
-    :: Test k v => MonoidMap k v -> Property
-prop_toMap_fromMap m =
-    MonoidMap.fromMap (MonoidMap.toMap m) === m
+    :: Test k v => (Map k v -> MonoidMap k v) -> MonoidMap k v -> Property
+prop_toMap_fromMap fromMap m =
+    fromMap (MonoidMap.toMap m) === m
 
 --------------------------------------------------------------------------------
 -- Conversion from sets
