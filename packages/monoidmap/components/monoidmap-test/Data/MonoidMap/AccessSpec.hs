@@ -46,7 +46,7 @@ spec = describe "Accessors" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    describe "Get" $ do
+    describe "get" $ do
         it "prop_get_nonNullKey" $
             prop_get_nonNullKey
                 @k @v & property
@@ -54,7 +54,7 @@ specFor = makeSpec $ do
             prop_get_nonNullKeys
                 @k @v & property
 
-    describe "Set" $ do
+    describe "set" $ do
         it "prop_set_get" $
             prop_set_get
                 @k @v & property
@@ -68,7 +68,7 @@ specFor = makeSpec $ do
             prop_set_toList
                 @k @v & property
 
-    describe "Adjust" $ do
+    describe "adjust" $ do
         it "prop_adjust_get_set" $
             prop_adjust_get_set
                 @k @v & property
