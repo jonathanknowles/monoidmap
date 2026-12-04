@@ -231,12 +231,13 @@ main = do
               )
             ]
         , compareImplementations
-            ("get", getAll MMap.get) getCases
+            ("get", getAll MMap.get) getCases $
+            second getAll <$>
             [ ( "get_findWithDefault"
-              , getAll MMap.get_findWithDefault
+              , MMap.get_findWithDefault
               )
             , ( "get_lookup"
-              , getAll MMap.get_lookup
+              , MMap.get_lookup
               )
             ]
         ]
