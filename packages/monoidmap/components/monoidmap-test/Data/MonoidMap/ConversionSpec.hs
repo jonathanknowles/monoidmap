@@ -56,7 +56,7 @@ spec = describe "Conversions" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    describe "Conversion to and from lists" $ do
+    describe "fromList" $ do
         it "prop_fromList_get" $
             prop_fromList_get
                 @k @v & property
@@ -84,9 +84,8 @@ specFor = makeSpec $ do
         it "prop_toList_fromList" $
             prop_toList_fromList
                 @k @v & property
-        it "prop_toList_sort" $
-            prop_toList_sort
-                @k @v & property
+
+    describe "fromListWith" $ do
         it "prop_fromListWith_get" $
             prop_fromListWith_get
                 @k @v & property
@@ -97,24 +96,31 @@ specFor = makeSpec $ do
             prop_fromListWith_mappend_fromList
                 @k @v & property
 
-    describe "Conversion to and from ordinary maps" $ do
+    describe "toList" $ do
+        it "prop_toList_sort" $
+            prop_toList_sort
+                @k @v & property
+
+    describe "fromMap" $ do
         it "prop_fromMap_get" $
             prop_fromMap_get
                 @k @v & property
         it "prop_fromMap_toMap" $
             prop_fromMap_toMap
                 @k @v & property
+        it "prop_toMap_fromMap" $
+            prop_toMap_fromMap
+                @k @v & property
+
+    describe "fromMapWith" $ do
         it "prop_fromMapWith_fromMap" $
             prop_fromMapWith_fromMap
                 @k @v & property
         it "prop_fromMapWith_get" $
             prop_fromMapWith_get
                 @k @v & property
-        it "prop_toMap_fromMap" $
-            prop_toMap_fromMap
-                @k @v & property
 
-    describe "Conversion from sets" $ do
+    describe "fromSet" $ do
         it "prop_fromSet_get" $
             prop_fromSet_get
                 @k @v & property
