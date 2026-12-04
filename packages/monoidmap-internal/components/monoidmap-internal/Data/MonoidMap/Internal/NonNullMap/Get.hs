@@ -1,3 +1,4 @@
+{- HLINT ignore "Redundant bracket" -}
 {- HLINT ignore "Use camelCase" -}
 
 -- |
@@ -12,7 +13,8 @@
 -- one another.
 --
 module Data.MonoidMap.Internal.NonNullMap.Get
-    ( get_findWithDefault
+    ( implementations
+    , get_findWithDefault
     , get_lookup
     )
     where
@@ -27,6 +29,18 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
     )
 
 import qualified Data.Map.Strict as Map
+
+implementations
+    :: (Ord k, Monoid v) => [(String, k -> NonNullMap k v -> v)]
+implementations =
+    [ ( "get_findWithDefault"
+      , (get_findWithDefault)
+      )
+    , ( "get_lookup"
+      , (get_lookup)
+      )
+    ]
+{-# INLINE implementations #-}
 
 get_findWithDefault
     :: (Ord k, Monoid v) => k -> NonNullMap k v -> v

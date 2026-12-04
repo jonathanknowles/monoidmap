@@ -8,12 +8,18 @@
 -- as the 'fromMap' function), we benchmark each alternative implementation
 -- against the public function.
 --
+-- Each list of alternative implementations is marked with `INLINE`, so that
+-- every implementation is specialised to the key and value types of the cases
+-- with which it is benchmarked.
+--
 module Main where
 
 import Control.DeepSeq
     ( NFData, rnf )
 import Control.Exception
     ( evaluate )
+import Data.Bifunctor
+    ( second )
 import Data.Bool
     ( Bool (False, True) )
 import Data.Eq
@@ -26,12 +32,12 @@ import Data.Int
     ( Int )
 import Data.List
     ( concat, cycle, filter, foldl', sortOn, transpose, unwords, zip )
+import Data.Map.Strict
+    ( Map )
 import Data.Monoid
     ( Monoid (mempty), Sum (Sum) )
-import Data.Monoid.Null
-    ( MonoidNull )
-import Data.Ord
-    ( Ord )
+import Data.MonoidMap.Internal.NonNullMap
+    ( NonNullMap )
 import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
@@ -45,24 +51,24 @@ import Text.Show
 import Test.Tasty.Bench
     ( Benchmark, bcompare, bench, bgroup, defaultMain, nf )
 
-import qualified Data.Map.Strict as OMap
-import qualified Data.MonoidMap.Internal.NonNullMap as MMap
-import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as MMap
-import qualified Data.MonoidMap.Internal.NonNullMap.FromList as MMap
-import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as MMap
-import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as MMap
-import qualified Data.MonoidMap.Internal.NonNullMap.Get as MMap
+import qualified Data.Map.Strict as Map
+import qualified Data.MonoidMap.Internal.NonNullMap as NonNullMap
+import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
+import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
+import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
+import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as FromMapWith
+import qualified Data.MonoidMap.Internal.NonNullMap.Get as Get
 
 main :: IO ()
 main = do
 
     let -- Maps in which different subsets of keys have 'null' values:
-        om_null_none = mapWithNullIf (const False)   :: OMap.Map Int (Sum Int)
-        om_null_min  = mapWithNullIf (== minNatural) :: OMap.Map Int (Sum Int)
-        om_null_max  = mapWithNullIf (== maxNatural) :: OMap.Map Int (Sum Int)
-        om_null_even = mapWithNullIf even            :: OMap.Map Int (Sum Int)
-        om_null_odd  = mapWithNullIf odd             :: OMap.Map Int (Sum Int)
-        om_null_all  = mapWithNullIf (const True)    :: OMap.Map Int (Sum Int)
+        om_null_none = mapWithNullIf (const False)   :: Map Int (Sum Int)
+        om_null_min  = mapWithNullIf (== minNatural) :: Map Int (Sum Int)
+        om_null_max  = mapWithNullIf (== maxNatural) :: Map Int (Sum Int)
+        om_null_even = mapWithNullIf even            :: Map Int (Sum Int)
+        om_null_odd  = mapWithNullIf odd             :: Map Int (Sum Int)
+        om_null_all  = mapWithNullIf (const True)    :: Map Int (Sum Int)
 
     evaluate $ rnf
         [ om_null_none
@@ -74,9 +80,9 @@ main = do
         ]
 
     let -- Map with keys that are all even:
-        mm_keys_even = MMap.fromMap om_null_odd
+        mm_keys_even = NonNullMap.fromMap om_null_odd
         -- Map with keys that are all odd:
-        mm_keys_odd  = MMap.fromMap om_null_even
+        mm_keys_odd  = NonNullMap.fromMap om_null_even
 
         keys_even = filter even [minNatural .. maxNatural]
         keys_odd  = filter odd  [minNatural .. maxNatural]
@@ -188,53 +194,32 @@ main = do
 
     defaultMain
         [ compareImplementations
-            ("adjust", adjustWith MMap.adjust) adjustCases
-            [ ( "adjust_alter"
-              , adjustWith MMap.adjust_alter
-              )
-            , ( "adjust_lookup"
-              , adjustWith MMap.adjust_lookup
-              )
-            ]
+            ("adjust", adjustWith NonNullMap.adjust)
+            adjustCases $
+            second adjustWith <$>
+            Adjust.implementations
         , compareImplementations
-            ("fromList", MMap.fromList) fromListCasesWithLists
-            fromListImplementations
+            ("fromList", NonNullMap.fromList)
+            fromListCasesWithLists
+            FromList.implementations
         , compareImplementations
-            ("fromList", MMap.fromList) fromListCasesWithSums
-            fromListImplementations
+            ("fromList", NonNullMap.fromList)
+            fromListCasesWithSums
+            FromList.implementations
         , compareImplementations
-            ("fromMap", MMap.fromMap) fromMapCases
-            [ ( "fromMap_filter"
-              , MMap.fromMap_filter
-              )
-            , ( "fromMap_filter_if_any_null"
-              , MMap.fromMap_filter_if_any_null
-              )
-            , ( "fromMap_mapMaybe"
-              , MMap.fromMap_mapMaybe
-              )
-            ]
+            ("fromMap", NonNullMap.fromMap)
+            fromMapCases
+            FromMap.implementations
         , compareImplementations
-            ("fromMapWith", MMap.fromMapWith double) fromMapCases
-            [ ( "fromMapWith_mapMaybe"
-              , MMap.fromMapWith_mapMaybe double
-              )
-            , ( "fromMapWith_map_filter"
-              , MMap.fromMapWith_map_filter double
-              )
-            , ( "fromMapWith_map_filter_if_any_null"
-              , MMap.fromMapWith_map_filter_if_any_null double
-              )
-            ]
+            ("fromMapWith", NonNullMap.fromMapWith double)
+            fromMapCases $
+            second (\f -> f double) <$>
+            FromMapWith.implementations
         , compareImplementations
-            ("get", getAll MMap.get) getCases
-            [ ( "get_findWithDefault"
-              , getAll MMap.get_findWithDefault
-              )
-            , ( "get_lookup"
-              , getAll MMap.get_lookup
-              )
-            ]
+            ("get", getAll NonNullMap.get)
+            getCases $
+            second getAll <$>
+            Get.implementations
         ]
   where
     minNatural :: Int
@@ -248,8 +233,8 @@ main = do
 
     -- A map from keys [minNatural .. maxNatural], with a null value for each
     -- key that satisfies the given predicate, and a non-null value otherwise.
-    mapWithNullIf :: (Int -> Bool) -> OMap.Map Int (Sum Int)
-    mapWithNullIf hasNullValue = OMap.fromList
+    mapWithNullIf :: (Int -> Bool) -> Map Int (Sum Int)
+    mapWithNullIf hasNullValue = Map.fromList
         [ (k, if hasNullValue k then mempty else Sum 1)
         | k <- [minNatural .. maxNatural]
         ]
@@ -273,34 +258,6 @@ main = do
         :: (v1 -> v2) -> [(String, [(k, v1)])] -> [(String, [(k, v2)])]
     withValues f cases = [(label, fmap f <$> kvs) | (label, kvs) <- cases]
 
-    -- Implementations of 'fromList', shared between cases with different key
-    -- and value types.
-    --
-    -- This list is marked with `INLINE`, so that every implementation is
-    -- specialised to the key and value types of each group of cases.
-    --
-    fromListImplementations
-        :: (Ord k, MonoidNull v)
-        => [(String, [(k, v)] -> MMap.NonNullMap k v)]
-    fromListImplementations =
-        [ ( "fromList_foldl1_fromListWith"
-          , MMap.fromList_foldl1_fromListWith
-          )
-        , ( "fromList_foldr1_fromListWith_List"
-          , MMap.fromList_foldr1_fromListWith_List
-          )
-        , ( "fromList_foldr1_fromListWith_Seq"
-          , MMap.fromList_foldr1_fromListWith_Seq
-          )
-        , ( "fromList_foldr1_insertWith_List"
-          , MMap.fromList_foldr1_insertWith_List
-          )
-        , ( "fromList_foldr1_insertWith_Seq"
-          , MMap.fromList_foldr1_insertWith_Seq
-          )
-        ]
-    {-# INLINE fromListImplementations #-}
-
     -- A simple function that replaces every value with a new value, while:
     -- - preserving existing null values; and
     -- - not introducing any new null values.
@@ -318,8 +275,8 @@ main = do
     -- differences between the implementations themselves.
     --
     getAll
-        :: (Int -> MMap.NonNullMap Int (Sum Int) -> Sum Int)
-        -> ([Int], MMap.NonNullMap Int (Sum Int))
+        :: (Int -> NonNullMap Int (Sum Int) -> Sum Int)
+        -> ([Int], NonNullMap Int (Sum Int))
         -> Sum Int
     getAll get (ks, m) = foldl' (\v k -> v <> get k m) mempty ks
     {-# NOINLINE getAll #-}
@@ -345,10 +302,10 @@ main = do
     adjustWith
         :: ((Sum Int -> Sum Int)
             -> Int
-            -> MMap.NonNullMap Int (Sum Int)
-            -> MMap.NonNullMap Int (Sum Int))
-        -> ([(Int, Change)], MMap.NonNullMap Int (Sum Int))
-        -> MMap.NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int))
+        -> ([(Int, Change)], NonNullMap Int (Sum Int))
+        -> NonNullMap Int (Sum Int)
     adjustWith adjust = adjustAll (\(k, c) m -> adjust (change c) k m)
     {-# INLINE adjustWith #-}
 
@@ -357,10 +314,10 @@ main = do
     --
     adjustAll
         :: ((Int, Change)
-            -> MMap.NonNullMap Int (Sum Int)
-            -> MMap.NonNullMap Int (Sum Int))
-        -> ([(Int, Change)], MMap.NonNullMap Int (Sum Int))
-        -> MMap.NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int))
+        -> ([(Int, Change)], NonNullMap Int (Sum Int))
+        -> NonNullMap Int (Sum Int)
     adjustAll step (kcs, m) = foldl' (flip step) m kcs
     {-# NOINLINE adjustAll #-}
 
