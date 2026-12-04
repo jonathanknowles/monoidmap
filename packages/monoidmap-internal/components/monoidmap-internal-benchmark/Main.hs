@@ -194,23 +194,32 @@ main = do
 
     defaultMain
         [ compareImplementations
-            ("adjust", adjustWith NonNullMap.adjust) adjustCases $
-            second adjustWith <$> Adjust.implementations
+            ("adjust", adjustWith NonNullMap.adjust)
+            adjustCases $
+            second adjustWith <$>
+            Adjust.implementations
         , compareImplementations
-            ("fromList", NonNullMap.fromList) fromListCasesWithLists
+            ("fromList", NonNullMap.fromList)
+            fromListCasesWithLists
             FromList.implementations
         , compareImplementations
-            ("fromList", NonNullMap.fromList) fromListCasesWithSums
+            ("fromList", NonNullMap.fromList)
+            fromListCasesWithSums
             FromList.implementations
         , compareImplementations
-            ("fromMap", NonNullMap.fromMap) fromMapCases
+            ("fromMap", NonNullMap.fromMap)
+            fromMapCases
             FromMap.implementations
         , compareImplementations
-            ("fromMapWith", NonNullMap.fromMapWith double) fromMapCases $
-            second (\f -> f double) <$> FromMapWith.implementations
+            ("fromMapWith", NonNullMap.fromMapWith double)
+            fromMapCases $
+            second (\f -> f double) <$>
+            FromMapWith.implementations
         , compareImplementations
-            ("get", getAll NonNullMap.get) getCases $
-            second getAll <$> Get.implementations
+            ("get", getAll NonNullMap.get)
+            getCases $
+            second getAll <$>
+            Get.implementations
         ]
   where
     minNatural :: Int
