@@ -53,7 +53,7 @@ import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as FromMapWith
-import qualified Data.MonoidMap.Internal.NonNullMap.Get as MMap
+import qualified Data.MonoidMap.Internal.NonNullMap.Get as Get
 
 main :: IO ()
 main = do
@@ -206,14 +206,7 @@ main = do
             second (\f -> f double) <$> FromMapWith.implementations
         , compareImplementations
             ("get", getAll MMap.get) getCases $
-            second getAll <$>
-            [ ( "get_findWithDefault"
-              , MMap.get_findWithDefault
-              )
-            , ( "get_lookup"
-              , MMap.get_lookup
-              )
-            ]
+            second getAll <$> Get.implementations
         ]
   where
     minNatural :: Int
