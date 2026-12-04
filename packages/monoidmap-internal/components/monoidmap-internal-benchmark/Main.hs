@@ -36,6 +36,8 @@ import Data.Map.Strict
     ( Map )
 import Data.Monoid
     ( Monoid (mempty), Sum (Sum) )
+import Data.MonoidMap.Internal.NonNullMap
+    ( NonNullMap )
 import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
@@ -264,8 +266,8 @@ main = do
     -- differences between the implementations themselves.
     --
     getAll
-        :: (Int -> NonNullMap.NonNullMap Int (Sum Int) -> Sum Int)
-        -> ([Int], NonNullMap.NonNullMap Int (Sum Int))
+        :: (Int -> NonNullMap Int (Sum Int) -> Sum Int)
+        -> ([Int], NonNullMap Int (Sum Int))
         -> Sum Int
     getAll get (ks, m) = foldl' (\v k -> v <> get k m) mempty ks
     {-# NOINLINE getAll #-}
@@ -291,10 +293,10 @@ main = do
     adjustWith
         :: ((Sum Int -> Sum Int)
             -> Int
-            -> NonNullMap.NonNullMap Int (Sum Int)
-            -> NonNullMap.NonNullMap Int (Sum Int))
-        -> ([(Int, Change)], NonNullMap.NonNullMap Int (Sum Int))
-        -> NonNullMap.NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int))
+        -> ([(Int, Change)], NonNullMap Int (Sum Int))
+        -> NonNullMap Int (Sum Int)
     adjustWith adjust = adjustAll (\(k, c) m -> adjust (change c) k m)
     {-# INLINE adjustWith #-}
 
@@ -303,10 +305,10 @@ main = do
     --
     adjustAll
         :: ((Int, Change)
-            -> NonNullMap.NonNullMap Int (Sum Int)
-            -> NonNullMap.NonNullMap Int (Sum Int))
-        -> ([(Int, Change)], NonNullMap.NonNullMap Int (Sum Int))
-        -> NonNullMap.NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int)
+            -> NonNullMap Int (Sum Int))
+        -> ([(Int, Change)], NonNullMap Int (Sum Int))
+        -> NonNullMap Int (Sum Int)
     adjustAll step (kcs, m) = foldl' (flip step) m kcs
     {-# NOINLINE adjustAll #-}
 
