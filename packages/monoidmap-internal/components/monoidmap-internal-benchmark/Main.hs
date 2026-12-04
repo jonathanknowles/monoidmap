@@ -50,7 +50,7 @@ import Test.Tasty.Bench
     ( Benchmark, bcompare, bench, bgroup, defaultMain, nf )
 
 import qualified Data.Map.Strict as Map
-import qualified Data.MonoidMap.Internal.NonNullMap as MMap
+import qualified Data.MonoidMap.Internal.NonNullMap as NonNullMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
@@ -78,9 +78,9 @@ main = do
         ]
 
     let -- Map with keys that are all even:
-        mm_keys_even = MMap.fromMap om_null_odd
+        mm_keys_even = NonNullMap.fromMap om_null_odd
         -- Map with keys that are all odd:
-        mm_keys_odd  = MMap.fromMap om_null_even
+        mm_keys_odd  = NonNullMap.fromMap om_null_even
 
         keys_even = filter even [minNatural .. maxNatural]
         keys_odd  = filter odd  [minNatural .. maxNatural]
@@ -192,22 +192,22 @@ main = do
 
     defaultMain
         [ compareImplementations
-            ("adjust", adjustWith MMap.adjust) adjustCases $
+            ("adjust", adjustWith NonNullMap.adjust) adjustCases $
             second adjustWith <$> Adjust.implementations
         , compareImplementations
-            ("fromList", MMap.fromList) fromListCasesWithLists
+            ("fromList", NonNullMap.fromList) fromListCasesWithLists
             FromList.implementations
         , compareImplementations
-            ("fromList", MMap.fromList) fromListCasesWithSums
+            ("fromList", NonNullMap.fromList) fromListCasesWithSums
             FromList.implementations
         , compareImplementations
-            ("fromMap", MMap.fromMap) fromMapCases
+            ("fromMap", NonNullMap.fromMap) fromMapCases
             FromMap.implementations
         , compareImplementations
-            ("fromMapWith", MMap.fromMapWith double) fromMapCases $
+            ("fromMapWith", NonNullMap.fromMapWith double) fromMapCases $
             second (\f -> f double) <$> FromMapWith.implementations
         , compareImplementations
-            ("get", getAll MMap.get) getCases $
+            ("get", getAll NonNullMap.get) getCases $
             second getAll <$> Get.implementations
         ]
   where
@@ -264,8 +264,8 @@ main = do
     -- differences between the implementations themselves.
     --
     getAll
-        :: (Int -> MMap.NonNullMap Int (Sum Int) -> Sum Int)
-        -> ([Int], MMap.NonNullMap Int (Sum Int))
+        :: (Int -> NonNullMap.NonNullMap Int (Sum Int) -> Sum Int)
+        -> ([Int], NonNullMap.NonNullMap Int (Sum Int))
         -> Sum Int
     getAll get (ks, m) = foldl' (\v k -> v <> get k m) mempty ks
     {-# NOINLINE getAll #-}
@@ -291,10 +291,10 @@ main = do
     adjustWith
         :: ((Sum Int -> Sum Int)
             -> Int
-            -> MMap.NonNullMap Int (Sum Int)
-            -> MMap.NonNullMap Int (Sum Int))
-        -> ([(Int, Change)], MMap.NonNullMap Int (Sum Int))
-        -> MMap.NonNullMap Int (Sum Int)
+            -> NonNullMap.NonNullMap Int (Sum Int)
+            -> NonNullMap.NonNullMap Int (Sum Int))
+        -> ([(Int, Change)], NonNullMap.NonNullMap Int (Sum Int))
+        -> NonNullMap.NonNullMap Int (Sum Int)
     adjustWith adjust = adjustAll (\(k, c) m -> adjust (change c) k m)
     {-# INLINE adjustWith #-}
 
@@ -303,10 +303,10 @@ main = do
     --
     adjustAll
         :: ((Int, Change)
-            -> MMap.NonNullMap Int (Sum Int)
-            -> MMap.NonNullMap Int (Sum Int))
-        -> ([(Int, Change)], MMap.NonNullMap Int (Sum Int))
-        -> MMap.NonNullMap Int (Sum Int)
+            -> NonNullMap.NonNullMap Int (Sum Int)
+            -> NonNullMap.NonNullMap Int (Sum Int))
+        -> ([(Int, Change)], NonNullMap.NonNullMap Int (Sum Int))
+        -> NonNullMap.NonNullMap Int (Sum Int)
     adjustAll step (kcs, m) = foldl' (flip step) m kcs
     {-# NOINLINE adjustAll #-}
 
