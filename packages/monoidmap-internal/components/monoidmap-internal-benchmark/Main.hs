@@ -218,15 +218,16 @@ main = do
               )
             ]
         , compareImplementations
-            ("fromMapWith", MMap.fromMapWith double) fromMapCases
+            ("fromMapWith", MMap.fromMapWith double) fromMapCases $
+            second (\f -> f double) <$>
             [ ( "fromMapWith_mapMaybe"
-              , MMap.fromMapWith_mapMaybe double
+              , MMap.fromMapWith_mapMaybe
               )
             , ( "fromMapWith_map_filter"
-              , MMap.fromMapWith_map_filter double
+              , MMap.fromMapWith_map_filter
               )
             , ( "fromMapWith_map_filter_if_any_null"
-              , MMap.fromMapWith_map_filter_if_any_null double
+              , MMap.fromMapWith_map_filter_if_any_null
               )
             ]
         , compareImplementations
