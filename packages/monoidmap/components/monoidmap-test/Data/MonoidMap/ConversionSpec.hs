@@ -116,13 +116,14 @@ specFor = makeSpec $ do
                 prop_toMap_fromMap
                     @k @v fromMap & property
 
-    describe "fromMapWith" $ do
-        it "prop_fromMapWith_fromMap" $
-            prop_fromMapWith_fromMap
-                @k @v & property
-        it "prop_fromMapWith_get" $
-            prop_fromMapWith_get
-                @k @v & property
+    describe "fromMapWith" $
+        describeAll Implementations.fromMapWith $ \fromMapWith -> do
+            it "prop_fromMapWith_fromMap" $
+                prop_fromMapWith_fromMap
+                    @k @v fromMapWith & property
+            it "prop_fromMapWith_get" $
+                prop_fromMapWith_get
+                    @k @v fromMapWith & property
 
     describe "fromSet" $ do
         it "prop_fromSet_get" $
@@ -360,24 +361,30 @@ prop_fromMap_toMap fromMap o =
     m = fromMap o
 
 prop_fromMapWith_fromMap
-    :: Test k v => Map k v -> Property
-prop_fromMapWith_fromMap m =
-    MonoidMap.fromMapWith id m === MonoidMap.fromMap m
+    :: Test k v
+    => ((v -> v) -> Map k v -> MonoidMap k v) -> Map k v -> Property
+prop_fromMapWith_fromMap fromMapWith m =
+    fromMapWith id m === MonoidMap.fromMap m
     & cover 2
         (MonoidMap.nonNull (MonoidMap.fromMap m))
         "MonoidMap.nonNull (MonoidMap.fromMap m)"
 
 prop_fromMapWith_get
-    :: Test k v => Fun v v -> Map k v -> k -> Property
-prop_fromMapWith_get (applyFun -> f) m k =
-    MonoidMap.get k (MonoidMap.fromMapWith f m)
+    :: Test k v
+    => ((v -> v) -> Map k v -> MonoidMap k v)
+    -> Fun v v
+    -> Map k v
+    -> k
+    -> Property
+prop_fromMapWith_get fromMapWith (applyFun -> f) m k =
+    MonoidMap.get k (fromMapWith f m)
         === maybe mempty f (Map.lookup k m)
     & cover 2
-        (MonoidMap.nonNullKey k (MonoidMap.fromMapWith f m))
-        "MonoidMap.nonNullKey k (MonoidMap.fromMapWith f m)"
+        (MonoidMap.nonNullKey k (fromMapWith f m))
+        "MonoidMap.nonNullKey k (fromMapWith f m)"
     & cover 0.01
-        (MonoidMap.nullKey k (MonoidMap.fromMapWith f m) && Map.member k m)
-        "MonoidMap.nullKey k (MonoidMap.fromMapWith f m) && Map.member k m"
+        (MonoidMap.nullKey k (fromMapWith f m) && Map.member k m)
+        "MonoidMap.nullKey k (fromMapWith f m) && Map.member k m"
 
 prop_toMap_fromMap
     :: Test k v => (Map k v -> MonoidMap k v) -> MonoidMap k v -> Property
