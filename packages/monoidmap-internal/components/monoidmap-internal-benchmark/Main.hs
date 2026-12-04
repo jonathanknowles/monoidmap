@@ -193,10 +193,9 @@ main = do
             ]
 
     defaultMain
-        [ compareImplementations
-            ("adjust", adjustWith NonNullMap.adjust)
-            adjustCases $
-            second adjustWith <$>
+        [ compareImplementationsWith adjustWith
+            ("adjust", NonNullMap.adjust)
+            adjustCases
             Adjust.implementations
         , compareImplementations
             ("fromList", NonNullMap.fromList)
@@ -210,15 +209,13 @@ main = do
             ("fromMap", NonNullMap.fromMap)
             fromMapCases
             FromMap.implementations
-        , compareImplementations
-            ("fromMapWith", NonNullMap.fromMapWith double)
-            fromMapCases $
-            second (\f -> f double) <$>
+        , compareImplementationsWith (\f -> f double)
+            ("fromMapWith", NonNullMap.fromMapWith)
+            fromMapCases
             FromMapWith.implementations
-        , compareImplementations
-            ("get", getAll NonNullMap.get)
-            getCases $
-            second getAll <$>
+        , compareImplementationsWith getAll
+            ("get", NonNullMap.get)
+            getCases
             Get.implementations
         ]
   where
@@ -373,3 +370,17 @@ compareImplementations (publicName, public) cases implementations =
         "$NF == \"" <> publicName <> "\""
         <> " && $(NF-1) == \"" <> label <> "\""
         <> " && $(NF-2) == \"" <> publicName <> "\""
+
+-- | Like 'compareImplementations', but first applies the given function to
+--   the public function and to every implementation.
+--
+compareImplementationsWith
+    :: NFData r
+    => (f -> i -> r)
+    -> (String, f)
+    -> [(String, i)]
+    -> [(String, f)]
+    -> Benchmark
+compareImplementationsWith prepare public cases implementations =
+    compareImplementations
+        (second prepare public) cases (second prepare <$> implementations)
