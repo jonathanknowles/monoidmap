@@ -14,6 +14,8 @@ import Control.DeepSeq
     ( NFData, rnf )
 import Control.Exception
     ( evaluate )
+import Data.Bifunctor
+    ( second )
 import Data.Bool
     ( Bool (False, True) )
 import Data.Eq
@@ -188,12 +190,13 @@ main = do
 
     defaultMain
         [ compareImplementations
-            ("adjust", adjustWith MMap.adjust) adjustCases
+            ("adjust", adjustWith MMap.adjust) adjustCases $
+            second adjustWith <$>
             [ ( "adjust_alter"
-              , adjustWith MMap.adjust_alter
+              , MMap.adjust_alter
               )
             , ( "adjust_lookup"
-              , adjustWith MMap.adjust_lookup
+              , MMap.adjust_lookup
               )
             ]
         , compareImplementations
