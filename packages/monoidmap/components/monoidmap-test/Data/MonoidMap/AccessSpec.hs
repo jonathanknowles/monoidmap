@@ -34,6 +34,7 @@ import Test.Hspec
 import Test.QuickCheck
     ( Fun, Property, applyFun, cover, (===) )
 
+import qualified Data.Map.Strict as Map
 import qualified Data.Monoid.Null as Null
 import qualified Data.MonoidMap as MonoidMap
 import qualified Data.Set as Set
@@ -55,6 +56,9 @@ specFor = makeSpec $ do
                     @k @v get & property
             it "prop_get_nonNullKeys" $
                 prop_get_nonNullKeys
+                    @k @v get & property
+            it "prop_get_toMap" $
+                prop_get_toMap
                     @k @v get & property
 
     describe "set" $ do
@@ -96,6 +100,17 @@ prop_get_nonNullKeys
     :: Test k v => (k -> MonoidMap k v -> v) -> MonoidMap k v -> k -> Property
 prop_get_nonNullKeys get m k =
     Set.member k (MonoidMap.nonNullKeys m) === (get k m /= mempty)
+    & cover 2
+        (MonoidMap.nonNullKey k m)
+        "MonoidMap.nonNullKey k m"
+    & cover 2
+        (not (MonoidMap.nonNullKey k m))
+        "not (MonoidMap.nonNullKey k m)"
+
+prop_get_toMap
+    :: Test k v => (k -> MonoidMap k v -> v) -> MonoidMap k v -> k -> Property
+prop_get_toMap get m k =
+    get k m === Map.findWithDefault mempty k (MonoidMap.toMap m)
     & cover 2
         (MonoidMap.nonNullKey k m)
         "MonoidMap.nonNullKey k m"
