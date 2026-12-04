@@ -32,6 +32,8 @@ import Data.Int
     ( Int )
 import Data.List
     ( concat, cycle, filter, foldl', sortOn, transpose, unwords, zip )
+import Data.Map.Strict
+    ( Map )
 import Data.Monoid
     ( Monoid (mempty), Sum (Sum) )
 import Data.Semigroup
@@ -59,12 +61,12 @@ main :: IO ()
 main = do
 
     let -- Maps in which different subsets of keys have 'null' values:
-        om_null_none = mapWithNullIf (const False)   :: Map.Map Int (Sum Int)
-        om_null_min  = mapWithNullIf (== minNatural) :: Map.Map Int (Sum Int)
-        om_null_max  = mapWithNullIf (== maxNatural) :: Map.Map Int (Sum Int)
-        om_null_even = mapWithNullIf even            :: Map.Map Int (Sum Int)
-        om_null_odd  = mapWithNullIf odd             :: Map.Map Int (Sum Int)
-        om_null_all  = mapWithNullIf (const True)    :: Map.Map Int (Sum Int)
+        om_null_none = mapWithNullIf (const False)   :: Map Int (Sum Int)
+        om_null_min  = mapWithNullIf (== minNatural) :: Map Int (Sum Int)
+        om_null_max  = mapWithNullIf (== maxNatural) :: Map Int (Sum Int)
+        om_null_even = mapWithNullIf even            :: Map Int (Sum Int)
+        om_null_odd  = mapWithNullIf odd             :: Map Int (Sum Int)
+        om_null_all  = mapWithNullIf (const True)    :: Map Int (Sum Int)
 
     evaluate $ rnf
         [ om_null_none
@@ -220,7 +222,7 @@ main = do
 
     -- A map from keys [minNatural .. maxNatural], with a null value for each
     -- key that satisfies the given predicate, and a non-null value otherwise.
-    mapWithNullIf :: (Int -> Bool) -> Map.Map Int (Sum Int)
+    mapWithNullIf :: (Int -> Bool) -> Map Int (Sum Int)
     mapWithNullIf hasNullValue = Map.fromList
         [ (k, if hasNullValue k then mempty else Sum 1)
         | k <- [minNatural .. maxNatural]
