@@ -1,3 +1,4 @@
+{- HLINT ignore "Redundant bracket" -}
 {- HLINT ignore "Use camelCase" -}
 
 -- |
@@ -7,7 +8,8 @@
 -- Provides alternative implementations of @adjust@.
 --
 module Data.MonoidMap.Internal.NonNullMap.Adjust
-    ( adjust_alter
+    ( implementations
+    , adjust_alter
     , adjust_lookup
     )
     where
@@ -21,6 +23,19 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
 
 import qualified Data.Map.Strict as Map
 import qualified Data.MonoidMap.Internal.NonNull as NonNull
+
+implementations
+    :: (Ord k, MonoidNull v)
+    => [(String, (v -> v) -> k -> NonNullMap k v -> NonNullMap k v)]
+implementations =
+    [ ( "adjust_alter"
+      , (adjust_alter)
+      )
+    , ( "adjust_lookup"
+      , (adjust_lookup)
+      )
+    ]
+{-# INLINE implementations #-}
 
 adjust_alter
     :: (Ord k, MonoidNull v)

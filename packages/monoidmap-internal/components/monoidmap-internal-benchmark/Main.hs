@@ -8,6 +8,10 @@
 -- as the 'fromMap' function), we benchmark each alternative implementation
 -- against the public function.
 --
+-- Each list of alternative implementations is marked with `INLINE`, so that
+-- every implementation is specialised to the key and value types of the cases
+-- with which it is benchmarked.
+--
 module Main where
 
 import Control.DeepSeq
@@ -49,7 +53,7 @@ import Test.Tasty.Bench
 
 import qualified Data.Map.Strict as OMap
 import qualified Data.MonoidMap.Internal.NonNullMap as MMap
-import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as MMap
+import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as MMap
@@ -191,14 +195,7 @@ main = do
     defaultMain
         [ compareImplementations
             ("adjust", adjustWith MMap.adjust) adjustCases $
-            second adjustWith <$>
-            [ ( "adjust_alter"
-              , MMap.adjust_alter
-              )
-            , ( "adjust_lookup"
-              , MMap.adjust_lookup
-              )
-            ]
+            second adjustWith <$> Adjust.implementations
         , compareImplementations
             ("fromList", MMap.fromList) fromListCasesWithLists
             fromListImplementations
