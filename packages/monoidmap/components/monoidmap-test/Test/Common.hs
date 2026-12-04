@@ -29,12 +29,15 @@ module Test.Common
     , testValueTypesGCDMonoid
     , testValueTypesLCMMonoid
     , TestValue
+    , describeAll
     , makeSpec
     , property
     ) where
 
 import Prelude
 
+import Control.Monad
+    ( forM_ )
 import Data.Group
     ( Group )
 import Data.Kind
@@ -378,3 +381,9 @@ makeSpec spec _k _v = describe (show $ typeRep (Proxy @(MonoidMap k v))) spec
 
 property :: Testable t => t -> Property
 property = checkCoverage . QC.property
+
+-- | Describes a spec once for each named value in the given list.
+--
+describeAll :: [(String, a)] -> (a -> Spec) -> Spec
+describeAll namedValues spec =
+    forM_ namedValues $ \(name, a) -> describe name (spec a)

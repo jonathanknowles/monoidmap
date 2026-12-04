@@ -101,6 +101,7 @@ test-suite monoidmap-test
       , dependency-hspec-core
       , dependency-hspec-quickcheck-classes
       , dependency-monoid-subclasses
+      , dependency-monoidmap-internal
       , dependency-pretty-show
       , dependency-QuickCheck
       , dependency-quickcheck-classes
@@ -145,6 +146,7 @@ test-suite monoidmap-test
         Test.Common
         Test.Hspec.TypeError
         Test.Hspec.Unit
+        Test.Implementations
         Test.Key
     type:
         exitcode-stdio-1.0
