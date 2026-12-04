@@ -124,6 +124,9 @@ specFor = makeSpec $ do
             it "prop_fromMapWith_get" $
                 prop_fromMapWith_get
                     @k @v fromMapWith & property
+            it "prop_fromMapWith_toMap" $
+                prop_fromMapWith_toMap
+                    @k @v fromMapWith & property
 
     describe "fromSet" $ do
         it "prop_fromSet_get" $
@@ -385,6 +388,23 @@ prop_fromMapWith_get fromMapWith (applyFun -> f) m k =
     & cover 0.01
         (MonoidMap.nullKey k (fromMapWith f m) && Map.member k m)
         "MonoidMap.nullKey k (fromMapWith f m) && Map.member k m"
+
+prop_fromMapWith_toMap
+    :: Test k v
+    => ((v -> v) -> Map k v -> MonoidMap k v)
+    -> Fun v v
+    -> Map k v
+    -> Property
+prop_fromMapWith_toMap fromMapWith (applyFun -> f) o =
+    MonoidMap.toMap m === Map.filter (/= mempty) (Map.map f o)
+    & cover 2
+        (MonoidMap.nonNull m && nonNullCount m == Map.size o)
+        "MonoidMap.nonNull m && nonNullCount m == Map.size o"
+    & cover 0.01
+        (MonoidMap.nonNull m && nonNullCount m /= Map.size o)
+        "MonoidMap.nonNull m && nonNullCount m /= Map.size o"
+  where
+    m = fromMapWith f o
 
 prop_toMap_fromMap
     :: Test k v => (Map k v -> MonoidMap k v) -> MonoidMap k v -> Property
