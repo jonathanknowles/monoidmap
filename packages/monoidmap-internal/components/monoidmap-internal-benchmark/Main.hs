@@ -47,7 +47,7 @@ import Text.Show
 import Test.Tasty.Bench
     ( Benchmark, bcompare, bench, bgroup, defaultMain, nf )
 
-import qualified Data.Map.Strict as OMap
+import qualified Data.Map.Strict as Map
 import qualified Data.MonoidMap.Internal.NonNullMap as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
@@ -59,12 +59,12 @@ main :: IO ()
 main = do
 
     let -- Maps in which different subsets of keys have 'null' values:
-        om_null_none = mapWithNullIf (const False)   :: OMap.Map Int (Sum Int)
-        om_null_min  = mapWithNullIf (== minNatural) :: OMap.Map Int (Sum Int)
-        om_null_max  = mapWithNullIf (== maxNatural) :: OMap.Map Int (Sum Int)
-        om_null_even = mapWithNullIf even            :: OMap.Map Int (Sum Int)
-        om_null_odd  = mapWithNullIf odd             :: OMap.Map Int (Sum Int)
-        om_null_all  = mapWithNullIf (const True)    :: OMap.Map Int (Sum Int)
+        om_null_none = mapWithNullIf (const False)   :: Map.Map Int (Sum Int)
+        om_null_min  = mapWithNullIf (== minNatural) :: Map.Map Int (Sum Int)
+        om_null_max  = mapWithNullIf (== maxNatural) :: Map.Map Int (Sum Int)
+        om_null_even = mapWithNullIf even            :: Map.Map Int (Sum Int)
+        om_null_odd  = mapWithNullIf odd             :: Map.Map Int (Sum Int)
+        om_null_all  = mapWithNullIf (const True)    :: Map.Map Int (Sum Int)
 
     evaluate $ rnf
         [ om_null_none
@@ -220,8 +220,8 @@ main = do
 
     -- A map from keys [minNatural .. maxNatural], with a null value for each
     -- key that satisfies the given predicate, and a non-null value otherwise.
-    mapWithNullIf :: (Int -> Bool) -> OMap.Map Int (Sum Int)
-    mapWithNullIf hasNullValue = OMap.fromList
+    mapWithNullIf :: (Int -> Bool) -> Map.Map Int (Sum Int)
+    mapWithNullIf hasNullValue = Map.fromList
         [ (k, if hasNullValue k then mempty else Sum 1)
         | k <- [minNatural .. maxNatural]
         ]
