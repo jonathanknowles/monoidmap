@@ -52,7 +52,7 @@ import qualified Data.MonoidMap.Internal.NonNullMap as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
-import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as MMap
+import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as FromMapWith
 import qualified Data.MonoidMap.Internal.NonNullMap.Get as MMap
 
 main :: IO ()
@@ -203,17 +203,7 @@ main = do
             FromMap.implementations
         , compareImplementations
             ("fromMapWith", MMap.fromMapWith double) fromMapCases $
-            second (\f -> f double) <$>
-            [ ( "fromMapWith_mapMaybe"
-              , MMap.fromMapWith_mapMaybe
-              )
-            , ( "fromMapWith_map_filter"
-              , MMap.fromMapWith_map_filter
-              )
-            , ( "fromMapWith_map_filter_if_any_null"
-              , MMap.fromMapWith_map_filter_if_any_null
-              )
-            ]
+            second (\f -> f double) <$> FromMapWith.implementations
         , compareImplementations
             ("get", getAll MMap.get) getCases $
             second getAll <$>

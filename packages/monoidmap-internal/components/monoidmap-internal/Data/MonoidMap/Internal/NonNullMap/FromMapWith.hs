@@ -1,3 +1,4 @@
+{- HLINT ignore "Redundant bracket" -}
 {- HLINT ignore "Use camelCase" -}
 
 -- |
@@ -12,7 +13,8 @@
 -- one another.
 --
 module Data.MonoidMap.Internal.NonNullMap.FromMapWith
-    ( fromMapWith_mapMaybe
+    ( implementations
+    , fromMapWith_mapMaybe
     , fromMapWith_map_filter
     , fromMapWith_map_filter_if_any_null
     )
@@ -34,6 +36,22 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
     ( NonNullMap (..) )
 
 import qualified Data.Map.Strict as Map
+
+implementations
+    :: MonoidNull v2
+    => [(String, (v1 -> v2) -> Map k v1 -> NonNullMap k v2)]
+implementations =
+    [ ( "fromMapWith_mapMaybe"
+      , (fromMapWith_mapMaybe)
+      )
+    , ( "fromMapWith_map_filter"
+      , (fromMapWith_map_filter)
+      )
+    , ( "fromMapWith_map_filter_if_any_null"
+      , (fromMapWith_map_filter_if_any_null)
+      )
+    ]
+{-# INLINE implementations #-}
 
 fromMapWith_mapMaybe
     :: MonoidNull v2 => (v1 -> v2) -> Map k v1 -> NonNullMap k v2
