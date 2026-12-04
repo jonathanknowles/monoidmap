@@ -48,13 +48,14 @@ spec = describe "Accessors" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    describe "get" $ do
-        it "prop_get_nonNullKey" $
-            prop_get_nonNullKey
-                @k @v & property
-        it "prop_get_nonNullKeys" $
-            prop_get_nonNullKeys
-                @k @v & property
+    describe "get" $
+        describeAll Implementations.get $ \get -> do
+            it "prop_get_nonNullKey" $
+                prop_get_nonNullKey
+                    @k @v get & property
+            it "prop_get_nonNullKeys" $
+                prop_get_nonNullKeys
+                    @k @v get & property
 
     describe "set" $ do
         it "prop_set_get" $
@@ -81,9 +82,9 @@ specFor = makeSpec $ do
 --------------------------------------------------------------------------------
 
 prop_get_nonNullKey
-    :: Test k v => MonoidMap k v -> k -> Property
-prop_get_nonNullKey m k =
-    MonoidMap.nonNullKey k m === (MonoidMap.get k m /= mempty)
+    :: Test k v => (k -> MonoidMap k v -> v) -> MonoidMap k v -> k -> Property
+prop_get_nonNullKey get m k =
+    MonoidMap.nonNullKey k m === (get k m /= mempty)
     & cover 2
         (MonoidMap.nonNullKey k m)
         "MonoidMap.nonNullKey k m"
@@ -92,9 +93,9 @@ prop_get_nonNullKey m k =
         "not (MonoidMap.nonNullKey k m)"
 
 prop_get_nonNullKeys
-    :: Test k v => MonoidMap k v -> k -> Property
-prop_get_nonNullKeys m k =
-    Set.member k (MonoidMap.nonNullKeys m) === (MonoidMap.get k m /= mempty)
+    :: Test k v => (k -> MonoidMap k v -> v) -> MonoidMap k v -> k -> Property
+prop_get_nonNullKeys get m k =
+    Set.member k (MonoidMap.nonNullKeys m) === (get k m /= mempty)
     & cover 2
         (MonoidMap.nonNullKey k m)
         "MonoidMap.nonNullKey k m"
