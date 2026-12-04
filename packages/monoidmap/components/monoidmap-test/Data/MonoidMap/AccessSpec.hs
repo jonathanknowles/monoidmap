@@ -24,6 +24,7 @@ import Test.Common
     ( Key
     , Test
     , TestValueType (TestValueType)
+    , describeAll
     , makeSpec
     , property
     , testValueTypesAll
@@ -36,6 +37,7 @@ import Test.QuickCheck
 import qualified Data.Monoid.Null as Null
 import qualified Data.MonoidMap as MonoidMap
 import qualified Data.Set as Set
+import qualified Test.Implementations as Implementations
 
 spec :: Spec
 spec = describe "Accessors" $ do
@@ -68,10 +70,11 @@ specFor = makeSpec $ do
             prop_set_toList
                 @k @v & property
 
-    describe "adjust" $ do
-        it "prop_adjust_get_set" $
-            prop_adjust_get_set
-                @k @v & property
+    describe "adjust" $
+        describeAll Implementations.adjust $ \adjust -> do
+            it "prop_adjust_get_set" $
+                prop_adjust_get_set
+                    @k @v adjust & property
 
 --------------------------------------------------------------------------------
 -- Get
@@ -155,9 +158,14 @@ prop_set_toList m k v =
 --------------------------------------------------------------------------------
 
 prop_adjust_get_set
-    :: Test k v => MonoidMap k v -> Fun v v -> k -> Property
-prop_adjust_get_set m (applyFun -> f) k =
-    MonoidMap.adjust f k m === MonoidMap.set k (f (MonoidMap.get k m)) m
+    :: Test k v
+    => ((v -> v) -> k -> MonoidMap k v -> MonoidMap k v)
+    -> MonoidMap k v
+    -> Fun v v
+    -> k
+    -> Property
+prop_adjust_get_set adjust m (applyFun -> f) k =
+    adjust f k m === MonoidMap.set k (f (MonoidMap.get k m)) m
     & cover 1
         (MonoidMap.nullKey k m && Null.null (f mempty))
         "MonoidMap.nullKey k m && Null.null (f mempty)"
