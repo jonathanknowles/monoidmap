@@ -34,10 +34,6 @@ import Data.List
     ( concat, cycle, filter, foldl', sortOn, transpose, unwords, zip )
 import Data.Monoid
     ( Monoid (mempty), Sum (Sum) )
-import Data.Monoid.Null
-    ( MonoidNull )
-import Data.Ord
-    ( Ord )
 import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
@@ -54,7 +50,7 @@ import Test.Tasty.Bench
 import qualified Data.Map.Strict as OMap
 import qualified Data.MonoidMap.Internal.NonNullMap as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
-import qualified Data.MonoidMap.Internal.NonNullMap.FromList as MMap
+import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Get as MMap
@@ -198,10 +194,10 @@ main = do
             second adjustWith <$> Adjust.implementations
         , compareImplementations
             ("fromList", MMap.fromList) fromListCasesWithLists
-            fromListImplementations
+            FromList.implementations
         , compareImplementations
             ("fromList", MMap.fromList) fromListCasesWithSums
-            fromListImplementations
+            FromList.implementations
         , compareImplementations
             ("fromMap", MMap.fromMap) fromMapCases
             [ ( "fromMap_filter"
@@ -274,34 +270,6 @@ main = do
     withValues
         :: (v1 -> v2) -> [(String, [(k, v1)])] -> [(String, [(k, v2)])]
     withValues f cases = [(label, fmap f <$> kvs) | (label, kvs) <- cases]
-
-    -- Implementations of 'fromList', shared between cases with different key
-    -- and value types.
-    --
-    -- This list is marked with `INLINE`, so that every implementation is
-    -- specialised to the key and value types of each group of cases.
-    --
-    fromListImplementations
-        :: (Ord k, MonoidNull v)
-        => [(String, [(k, v)] -> MMap.NonNullMap k v)]
-    fromListImplementations =
-        [ ( "fromList_foldl1_fromListWith"
-          , MMap.fromList_foldl1_fromListWith
-          )
-        , ( "fromList_foldr1_fromListWith_List"
-          , MMap.fromList_foldr1_fromListWith_List
-          )
-        , ( "fromList_foldr1_fromListWith_Seq"
-          , MMap.fromList_foldr1_fromListWith_Seq
-          )
-        , ( "fromList_foldr1_insertWith_List"
-          , MMap.fromList_foldr1_insertWith_List
-          )
-        , ( "fromList_foldr1_insertWith_Seq"
-          , MMap.fromList_foldr1_insertWith_Seq
-          )
-        ]
-    {-# INLINE fromListImplementations #-}
 
     -- A simple function that replaces every value with a new value, while:
     -- - preserving existing null values; and

@@ -1,3 +1,4 @@
+{- HLINT ignore "Redundant bracket" -}
 {- HLINT ignore "Use camelCase" -}
 
 -- |
@@ -7,7 +8,8 @@
 -- Provides alternative implementations of @fromList@.
 --
 module Data.MonoidMap.Internal.NonNullMap.FromList
-    ( fromList_foldl1_fromListWith
+    ( implementations
+    , fromList_foldl1_fromListWith
     , fromList_foldr1_fromListWith_List
     , fromList_foldr1_fromListWith_Seq
     , fromList_foldr1_insertWith_List
@@ -27,6 +29,28 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
 import qualified Data.List as List
 import qualified Data.Map.Strict as Map
 import qualified Data.Sequence as Seq
+
+implementations
+    :: (Ord k, MonoidNull v)
+    => [(String, [(k, v)] -> NonNullMap k v)]
+implementations =
+    [ ( "fromList_foldl1_fromListWith"
+      , (fromList_foldl1_fromListWith)
+      )
+    , ( "fromList_foldr1_fromListWith_List"
+      , (fromList_foldr1_fromListWith_List)
+      )
+    , ( "fromList_foldr1_fromListWith_Seq"
+      , (fromList_foldr1_fromListWith_Seq)
+      )
+    , ( "fromList_foldr1_insertWith_List"
+      , (fromList_foldr1_insertWith_List)
+      )
+    , ( "fromList_foldr1_insertWith_Seq"
+      , (fromList_foldr1_insertWith_Seq)
+      )
+    ]
+{-# INLINE implementations #-}
 
 fromList_foldl1_fromListWith
     :: (Ord k, MonoidNull v) => [(k, v)] -> NonNullMap k v
