@@ -14,7 +14,8 @@
 -- one another.
 --
 module Data.MonoidMap.Internal.NonNullMap.FromMap
-    ( fromMap_filter
+    ( implementations
+    , fromMap_filter
     , fromMap_filter_if_any_null
     , fromMap_mapMaybe
     )
@@ -36,6 +37,21 @@ import Data.MonoidMap.Internal.NonNullMap.Unsafe
 
 import qualified Data.Foldable as F
 import qualified Data.Map.Strict as Map
+
+implementations
+    :: MonoidNull v => [(String, Map k v -> NonNullMap k v)]
+implementations =
+    [ ( "fromMap_filter"
+      , (fromMap_filter)
+      )
+    , ( "fromMap_filter_if_any_null"
+      , (fromMap_filter_if_any_null)
+      )
+    , ( "fromMap_mapMaybe"
+      , (fromMap_mapMaybe)
+      )
+    ]
+{-# INLINE implementations #-}
 
 fromMap_filter
     :: MonoidNull v => Map k v -> NonNullMap k v

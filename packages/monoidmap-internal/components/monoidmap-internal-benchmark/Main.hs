@@ -51,7 +51,7 @@ import qualified Data.Map.Strict as OMap
 import qualified Data.MonoidMap.Internal.NonNullMap as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Adjust as Adjust
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
-import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as MMap
+import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as MMap
 import qualified Data.MonoidMap.Internal.NonNullMap.Get as MMap
 
@@ -200,16 +200,7 @@ main = do
             FromList.implementations
         , compareImplementations
             ("fromMap", MMap.fromMap) fromMapCases
-            [ ( "fromMap_filter"
-              , MMap.fromMap_filter
-              )
-            , ( "fromMap_filter_if_any_null"
-              , MMap.fromMap_filter_if_any_null
-              )
-            , ( "fromMap_mapMaybe"
-              , MMap.fromMap_mapMaybe
-              )
-            ]
+            FromMap.implementations
         , compareImplementations
             ("fromMapWith", MMap.fromMapWith double) fromMapCases $
             second (\f -> f double) <$>
