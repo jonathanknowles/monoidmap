@@ -892,7 +892,7 @@ empty = MonoidMap Map.empty
 -- following property for all possible keys __@k@__:
 --
 -- @
--- 'get' k ('fromList' kvs) '==' 'mconcat' [vi | (ki, vi) \<- kvs, ki '==' k]
+-- 'get' k ('fromList' kvs) '==' 'mconcat' [vi | (ki, vi) <- kvs, ki '==' k]
 -- @
 --
 -- This function is a monoid homomorphism:
