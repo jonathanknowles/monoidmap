@@ -1,3 +1,22 @@
+# 0.5.3.0
+
+- Moved the implementation of `MonoidMap.fromList` from the `monoidmap` package
+  into a new `fromList` function in `Data.MonoidMap.Internal.NonNullMap`. The
+  public `MonoidMap.fromList` function now delegates to this internal function.
+
+- Added the `Data.MonoidMap.Internal.NonNullMap.FromList` module, which
+  provides alternative implementations of `fromList` for benchmarking.
+
+- Added an `implementations` list to each of the following modules, so that
+  benchmarks and tests can refer to all the alternative implementations of a
+  function without having to name them individually:
+
+  - `Data.MonoidMap.Internal.NonNullMap.Adjust`
+  - `Data.MonoidMap.Internal.NonNullMap.FromList`
+  - `Data.MonoidMap.Internal.NonNullMap.FromMap`
+  - `Data.MonoidMap.Internal.NonNullMap.FromMapWith`
+  - `Data.MonoidMap.Internal.NonNullMap.Get`
+
 # 0.5.2.0
 
 - Moved the implementation of `MonoidMap.adjust` from the `monoidmap` package

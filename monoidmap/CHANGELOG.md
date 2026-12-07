@@ -1,3 +1,16 @@
+# 0.2.0.1
+
+- Revised the documentation for `fromList` and `fromListWith`:
+
+  - Simplified the properties that describe the value of each key.
+  - Documented that `fromList` is a monoid homomorphism.
+  - Added properties relating `fromList` to `singleton`.
+  - Added a property relating `fromListWith` to `fromList`.
+  - Added an example for `fromListWith`.
+
+- Revised `MonoidMap.fromList` to use the implementation provided by version
+  `0.5.3.0` of `monoidmap-internal`. The behaviour of `fromList` is unchanged.
+
 # 0.2.0.0
 
 - Moved the `NoThunks` instance for `MonoidMap` to a brand new package:
