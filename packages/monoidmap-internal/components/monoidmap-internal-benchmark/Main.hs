@@ -53,9 +53,9 @@ import Test.Tasty.Bench
 
 import qualified Benchmark.Adjust as Adjust
 import qualified Benchmark.FromList as FromList
+import qualified Benchmark.FromMap as FromMap
 import qualified Data.Map.Strict as Map
 import qualified Data.MonoidMap.Internal.NonNullMap as NonNullMap
-import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as FromMapWith
 import qualified Data.MonoidMap.Internal.NonNullMap.Get as Get
 
@@ -195,10 +195,7 @@ main = do
     defaultMain
         [ Adjust.benchmark
         , FromList.benchmark
-        , compareImplementations
-            ("fromMap", NonNullMap.fromMap)
-            fromMapCases
-            FromMap.implementations
+        , FromMap.benchmark
         , compareImplementationsWith (\f -> f double)
             ("fromMapWith", NonNullMap.fromMapWith)
             fromMapCases
