@@ -93,7 +93,19 @@ benchmark monoidmap-internal-benchmark
     hs-source-dirs:
         components/monoidmap-internal-benchmark
     main-is:
-        Main.hs
+        Benchmark.hs
+    other-modules:
+        Benchmark.Adjust
+        Benchmark.Common
+        Benchmark.FromList
+        Benchmark.FromMap
+        Benchmark.FromMapWith
+        Benchmark.Get
+
+    -- Use `Benchmark` (rather than `Main`) as the name of the main module, so
+    -- that it heads the hierarchy of benchmark modules:
+    ghc-options:
+        -main-is Benchmark
 
     -- Report statistics for each benchmark (-T):
     --  - memory allocated
