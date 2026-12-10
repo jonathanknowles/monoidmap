@@ -55,9 +55,9 @@ import qualified Benchmark.Adjust as Adjust
 import qualified Benchmark.FromList as FromList
 import qualified Benchmark.FromMap as FromMap
 import qualified Benchmark.FromMapWith as FromMapWith
+import qualified Benchmark.Get as Get
 import qualified Data.Map.Strict as Map
 import qualified Data.MonoidMap.Internal.NonNullMap as NonNullMap
-import qualified Data.MonoidMap.Internal.NonNullMap.Get as Get
 
 main :: IO ()
 main = do
@@ -197,10 +197,7 @@ main = do
         , FromList.benchmark
         , FromMap.benchmark
         , FromMapWith.benchmark
-        , compareImplementationsWith getAll
-            ("get", NonNullMap.get)
-            getCases
-            Get.implementations
+        , Get.benchmark
         ]
   where
     minNatural :: Int
