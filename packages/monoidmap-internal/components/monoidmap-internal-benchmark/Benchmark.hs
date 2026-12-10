@@ -12,7 +12,9 @@
 -- every implementation is specialised to the key and value types of the cases
 -- with which it is benchmarked.
 --
-module Main where
+module Benchmark
+    ( main )
+    where
 
 import System.IO
     ( IO )
