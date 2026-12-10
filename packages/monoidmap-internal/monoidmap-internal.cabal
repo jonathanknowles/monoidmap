@@ -94,6 +94,8 @@ benchmark monoidmap-internal-benchmark
         components/monoidmap-internal-benchmark
     main-is:
         Main.hs
+    other-modules:
+        Benchmark.Common
 
     -- Report statistics for each benchmark (-T):
     --  - memory allocated
