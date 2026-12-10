@@ -7,7 +7,7 @@ module Benchmark.FromList
     where
 
 import Benchmark.Common
-    ( compareImplementations, withSuffix )
+    ( compareImplementations )
 import Data.Function
     ( ($) )
 import Data.Functor
@@ -15,13 +15,17 @@ import Data.Functor
 import Data.Int
     ( Int )
 import Data.List
-    ( cycle, sortOn, unwords, zip )
+    ( cycle, intercalate, sortOn, zip )
 import Data.Monoid
     ( Monoid (mconcat), Sum (Sum) )
+import Data.Proxy
+    ( Proxy (Proxy) )
 import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
     ( String )
+import Data.Typeable
+    ( TypeRep, Typeable, typeRep )
 import Prelude
     ( Integral (mod), Num ((*), (-)), (^) )
 import Text.Show
@@ -38,46 +42,13 @@ benchmark =
     mconcat
         [ compareImplementations
             ("fromList", NonNullMap.fromList)
-            fromListCasesWithLists
+            (prebuiltCases (: []))
             FromList.implementations
         , compareImplementations
             ("fromList", NonNullMap.fromList)
-            fromListCasesWithSums
+            (prebuiltCases Sum)
             FromList.implementations
         ]
-
-fromListCases =
-    [ (caseTitle keyCount valuesPerKey, kvs)
-    | (keyCount, valuesPerKey) <-
-        [ (  16,   1)
-        , (  16,   2)
-        , (  16,   4)
-        , (  16,   8)
-        , (  16,  16)
-        , (  16,  32)
-        , (  16,  64)
-        , (  16, 128)
-        , (  16, 256)
-        , (1024,   1)
-        , (1024,   2)
-        , (1024,   4)
-        , (1024,   8)
-        , (1024,  16)
-        , (1024,  32)
-        , (1024,  64)
-        ]
-    , let kvs = keyValuePairs keyCount (keyCount * valuesPerKey)
-    ]
-  where
-    caseTitle keyCount valuesPerKey = unwords
-        [ "(" <>           "keys: " <> show     keyCount <> ")"
-        , "(" <> "values per key: " <> show valuesPerKey <> ")"
-        ]
-
-fromListCasesWithLists =
-    withSuffix " (lists)" $ withValues (: []) fromListCases
-fromListCasesWithSums =
-    withSuffix " (sums)"  $ withValues Sum    fromListCases
 
 -- A list of key-value pairs, in which the values [1 .. valueCount] are
 -- spread evenly across the given number of unique keys.
@@ -93,7 +64,78 @@ keyValuePairs uniqueKeyCount valueCount =
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
     knuthMultiplier = 2_654_435_761
 
--- Applies the given function to every value of every case.
+fromListSizes :: [Size]
+fromListSizes =
+    [ Size   16   1
+    , Size   16   2
+    , Size   16   4
+    , Size   16   8
+    , Size   16  16
+    , Size   16  32
+    , Size   16  64
+    , Size   16 128
+    , Size   16 256
+    , Size 1024   1
+    , Size 1024   2
+    , Size 1024   4
+    , Size 1024   8
+    , Size 1024  16
+    , Size 1024  32
+    , Size 1024  64
+    ]
+
+-- Cases for 'fromList' with prebuilt input, with values computed by the
+-- given function.
 --
-withValues :: (v1 -> v2) -> [(String, [(k, v1)])] -> [(String, [(k, v2)])]
-withValues f cases = [(label, fmap f <$> kvs) | (label, kvs) <- cases]
+prebuiltCases :: forall v. Typeable v => (Int -> v) -> [(String, [(Int, v)])]
+prebuiltCases fromInt =
+    [ ( fromListLabel Prebuilt (typeRep (Proxy @v)) keyOrder size
+      , fmap fromInt <$> prebuiltKeyValuePairs keyOrder size
+      )
+    | keyOrder <- [Scrambled]
+    , size <- fromListSizes
+    ]
+
+prebuiltKeyValuePairs :: KeyOrder -> Size -> [(Int, Int)]
+prebuiltKeyValuePairs keyOrder size =
+    case keyOrder of
+        Scrambled -> kvs
+  where
+    kvs = keyValuePairs
+        (uniqueKeys size) (uniqueKeys size * valuesPerKey size)
+
+-- | How the input for a benchmark is produced.
+--
+data Input
+    = Prebuilt
+      -- ^ Built and fully evaluated before benchmarking starts.
+
+inputLabel :: Input -> String
+inputLabel Prebuilt = "prebuilt"
+
+-- | The order in which keys appear in a list of key-value pairs.
+--
+data KeyOrder
+    = Scrambled
+      -- ^ Keys appear in a scrambled order.
+
+keyOrderLabel :: KeyOrder -> String
+keyOrderLabel Scrambled = "scrambled keys"
+
+-- | The size of a list of key-value pairs.
+--
+data Size = Size
+    { uniqueKeys :: Int
+    , valuesPerKey :: Int
+    }
+
+-- | Labels a benchmark case for 'fromList'.
+--
+fromListLabel :: Input -> TypeRep -> KeyOrder -> Size -> String
+fromListLabel input valueType keyOrder size = intercalate ", "
+    [ inputLabel input
+    , "values: " <> show valueType
+    , keyOrderLabel keyOrder
+    , "unique keys: " <> show (uniqueKeys size)
+    , "values per key: " <> show (valuesPerKey size)
+    ]
