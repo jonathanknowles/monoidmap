@@ -97,6 +97,7 @@ benchmark monoidmap-internal-benchmark
     other-modules:
         Benchmark.Adjust
         Benchmark.Common
+        Benchmark.FromList
 
     -- Report statistics for each benchmark (-T):
     --  - memory allocated
