@@ -24,6 +24,8 @@ import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
     ( String )
+import Data.Tuple
+    ( fst )
 import Data.Typeable
     ( TypeRep, Typeable, typeRep )
 import Prelude
@@ -92,14 +94,15 @@ prebuiltCases fromInt =
     [ ( fromListLabel Prebuilt (typeRep (Proxy @v)) keyOrder size
       , fmap fromInt <$> prebuiltKeyValuePairs keyOrder size
       )
-    | keyOrder <- [Scrambled]
+    | keyOrder <- [Ascending, Scrambled]
     , size <- fromListSizes
     ]
 
 prebuiltKeyValuePairs :: KeyOrder -> Size -> [(Int, Int)]
 prebuiltKeyValuePairs keyOrder size =
     case keyOrder of
-        Scrambled -> kvs
+        Ascending -> sortOn fst kvs
+        Scrambled ->            kvs
   where
     kvs = keyValuePairs
         (uniqueKeys size) (uniqueKeys size * valuesPerKey size)
@@ -116,10 +119,13 @@ inputLabel Prebuilt = "prebuilt"
 -- | The order in which keys appear in a list of key-value pairs.
 --
 data KeyOrder
-    = Scrambled
+    = Ascending
+      -- ^ Keys appear in ascending order.
+    | Scrambled
       -- ^ Keys appear in a scrambled order.
 
 keyOrderLabel :: KeyOrder -> String
+keyOrderLabel Ascending = "ascending keys"
 keyOrderLabel Scrambled = "scrambled keys"
 
 -- | The size of a list of key-value pairs.
