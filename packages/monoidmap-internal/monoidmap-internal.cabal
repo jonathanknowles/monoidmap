@@ -95,6 +95,7 @@ benchmark monoidmap-internal-benchmark
     main-is:
         Main.hs
     other-modules:
+        Benchmark.Adjust
         Benchmark.Common
 
     -- Report statistics for each benchmark (-T):
