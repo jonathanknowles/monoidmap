@@ -225,7 +225,7 @@ nonNullKey k1 k2 (NestedMonoidMap m) =
     MonoidMap.nonNullKey k2 (MonoidMap.get k1 m)
 
 nonNullKeys
-    :: (Ord k1, Ord k2, MonoidNull v)
+    :: (Ord k1, Ord k2)
     => NestedMonoidMap k1 k2 v
     -> Set (k1, k2)
 nonNullKeys = Set.fromList . fmap fst . toFlatList
