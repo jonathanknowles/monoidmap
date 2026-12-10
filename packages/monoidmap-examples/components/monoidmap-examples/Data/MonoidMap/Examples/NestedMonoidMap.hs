@@ -77,8 +77,6 @@ import Data.Semigroup.Cancellative
     )
 import Data.Set
     ( Set )
-import GHC.Exts
-    ( IsList (..) )
 
 import qualified Data.Foldable as F
 import qualified Data.Map.Strict as Map
@@ -165,7 +163,7 @@ toNestedList
     :: (Ord k1, Ord k2, MonoidNull v)
     => NestedMonoidMap k1 k2 v
     -> [(k1, [(k2, v)])]
-toNestedList (NestedMonoidMap m) = fmap toList <$> toList m
+toNestedList (NestedMonoidMap m) = fmap MonoidMap.toList <$> MonoidMap.toList m
 
 toNestedMap
     :: NestedMonoidMap k1 k2 v
