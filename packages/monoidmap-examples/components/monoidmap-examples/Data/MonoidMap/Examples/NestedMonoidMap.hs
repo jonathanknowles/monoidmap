@@ -148,8 +148,7 @@ fromNestedMap = NestedMonoidMap . MonoidMap.fromMap . fmap MonoidMap.fromMap
 --------------------------------------------------------------------------------
 
 toFlatList
-    :: (Ord k1, Ord k2, MonoidNull v)
-    => NestedMonoidMap k1 k2 v
+    :: NestedMonoidMap k1 k2 v
     -> [((k1, k2), v)]
 toFlatList m = [((k1, k2), v) | (k1, n) <- toNestedList m, (k2, v) <- n]
 
