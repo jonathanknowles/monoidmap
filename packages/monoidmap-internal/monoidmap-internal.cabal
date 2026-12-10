@@ -99,6 +99,7 @@ benchmark monoidmap-internal-benchmark
         Benchmark.Common
         Benchmark.FromList
         Benchmark.FromMap
+        Benchmark.FromMapWith
 
     -- Report statistics for each benchmark (-T):
     --  - memory allocated
