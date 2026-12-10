@@ -77,8 +77,6 @@ import Data.Semigroup.Cancellative
     )
 import Data.Set
     ( Set )
-import GHC.Exts
-    ( IsList (..) )
 
 import qualified Data.Foldable as F
 import qualified Data.Map.Strict as Map
@@ -150,22 +148,20 @@ fromNestedMap = NestedMonoidMap . MonoidMap.fromMap . fmap MonoidMap.fromMap
 --------------------------------------------------------------------------------
 
 toFlatList
-    :: (Ord k1, Ord k2, MonoidNull v)
-    => NestedMonoidMap k1 k2 v
+    :: NestedMonoidMap k1 k2 v
     -> [((k1, k2), v)]
-toFlatList m = [((k1, k2), v) | (k1, n) <- toNestedList m, (k2, v) <- toList n]
+toFlatList m = [((k1, k2), v) | (k1, n) <- toNestedList m, (k2, v) <- n]
 
 toFlatMap
-    :: (Ord k1, Ord k2, MonoidNull v)
+    :: (Ord k1, Ord k2)
     => NestedMonoidMap k1 k2 v
     -> Map (k1, k2) v
 toFlatMap = Map.fromList . toFlatList
 
 toNestedList
-    :: (Ord k1, Ord k2, MonoidNull v)
-    => NestedMonoidMap k1 k2 v
+    :: NestedMonoidMap k1 k2 v
     -> [(k1, [(k2, v)])]
-toNestedList (NestedMonoidMap m) = fmap toList <$> toList m
+toNestedList (NestedMonoidMap m) = fmap MonoidMap.toList <$> MonoidMap.toList m
 
 toNestedMap
     :: NestedMonoidMap k1 k2 v
@@ -229,7 +225,7 @@ nonNullKey k1 k2 (NestedMonoidMap m) =
     MonoidMap.nonNullKey k2 (MonoidMap.get k1 m)
 
 nonNullKeys
-    :: (Ord k1, Ord k2, MonoidNull v)
+    :: (Ord k1, Ord k2)
     => NestedMonoidMap k1 k2 v
     -> Set (k1, k2)
 nonNullKeys = Set.fromList . fmap fst . toFlatList
@@ -289,7 +285,7 @@ isSubmapOf (NestedMonoidMap m1) (NestedMonoidMap m2) =
     MonoidMap.isSubmapOf m1 m2
 
 isSubmapOfBy
-    :: (Ord k1, Ord k2, MonoidNull v, Reductive v)
+    :: (Ord k1, Ord k2, MonoidNull v)
     => (v -> v -> Bool)
     -> NestedMonoidMap k1 k2 v
     -> NestedMonoidMap k1 k2 v
@@ -306,7 +302,7 @@ disjoint (NestedMonoidMap m1) (NestedMonoidMap m2) =
     MonoidMap.disjoint m1 m2
 
 disjointBy
-    :: (Ord k1, Ord k2, MonoidNull v, GCDMonoid v)
+    :: (Ord k1, Ord k2, MonoidNull v)
     => (v -> v -> Bool)
     -> NestedMonoidMap k1 k2 v
     -> NestedMonoidMap k1 k2 v
