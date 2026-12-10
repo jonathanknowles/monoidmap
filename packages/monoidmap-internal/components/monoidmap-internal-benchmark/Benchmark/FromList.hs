@@ -8,8 +8,10 @@ module Benchmark.FromList
 
 import Benchmark.Common
     ( compareImplementations )
+import Control.DeepSeq
+    ( NFData (rnf), rwhnf )
 import Data.Function
-    ( ($) )
+    ( ($), (.) )
 import Data.Functor
     ( fmap, (<$>) )
 import Data.Int
@@ -29,7 +31,7 @@ import Data.Tuple
 import Data.Typeable
     ( TypeRep, Typeable, typeRep )
 import Prelude
-    ( Integral (mod), Num ((*), (-)), (^) )
+    ( Integral (div, mod), Num ((*), (+), (-)), seq, (^) )
 import Text.Show
     ( show )
 import Test.Tasty.Bench
@@ -50,6 +52,17 @@ benchmark =
             ("fromList", NonNullMap.fromList)
             (prebuiltCases Sum)
             FromList.implementations
+        -- With streamed input, we only benchmark the public function, to see
+        -- whether or not the code that produces its input is fused with the
+        -- code that consumes it.
+        , compareImplementations
+            ("fromList", NonNullMap.fromList . streamedKeyValuePairs)
+            (streamedCases (: []))
+            []
+        , compareImplementations
+            ("fromList", NonNullMap.fromList . streamedKeyValuePairs)
+            (streamedCases Sum)
+            []
         ]
 
 -- A list of key-value pairs, in which the values [1 .. valueCount] are
@@ -64,7 +77,9 @@ keyValuePairs uniqueKeyCount valueCount =
   where
     scrambledKeys = sortOn scramble [0 .. uniqueKeyCount - 1]
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
-    knuthMultiplier = 2_654_435_761
+
+knuthMultiplier :: Int
+knuthMultiplier = 2_654_435_761
 
 fromListSizes :: [Size]
 fromListSizes =
@@ -107,14 +122,52 @@ prebuiltKeyValuePairs keyOrder size =
     kvs = keyValuePairs
         (uniqueKeys size) (uniqueKeys size * valuesPerKey size)
 
+-- Cases for 'fromList' with streamed input, with values computed by the
+-- given function.
+--
+streamedCases
+    :: forall v. Typeable v
+    => (Int -> v)
+    -> [(String, StreamedInput v)]
+streamedCases fromInt =
+    [ ( fromListLabel Streamed (typeRep (Proxy @v)) keyOrder size
+      , StreamedInput fromInt keyOrder size
+      )
+    | keyOrder <- [Ascending, Scrambled]
+    , size <- fromListSizes
+    ]
+
+-- Like 'prebuiltKeyValuePairs', but produces key-value pairs lazily, so
+-- that the code that produces them can be fused with the code that
+-- consumes them.
+--
+-- With scrambled keys, the keys repeat in a scrambled order (given that
+-- the number of unique keys is a power of two), although not the same
+-- scrambled order as that used by 'keyValuePairs'.
+--
+streamedKeyValuePairs :: StreamedInput v -> [(Int, v)]
+streamedKeyValuePairs (StreamedInput fromInt keyOrder size) =
+    [ (key i, fromInt (i + 1))
+    | i <- [0 .. uniqueKeys size * valuesPerKey size - 1]
+    ]
+  where
+    key i = case keyOrder of
+        Ascending -> i `div` valuesPerKey size
+        Scrambled -> (i * knuthMultiplier) `mod` uniqueKeys size
+{-# INLINE streamedKeyValuePairs #-}
+
 -- | How the input for a benchmark is produced.
 --
 data Input
     = Prebuilt
       -- ^ Built and fully evaluated before benchmarking starts.
+    | Streamed
+      -- ^ Produced lazily during benchmarking, so that the code that produces
+      --   it can be fused with the code that consumes it.
 
 inputLabel :: Input -> String
 inputLabel Prebuilt = "prebuilt"
+inputLabel Streamed = "streamed"
 
 -- | The order in which keys appear in a list of key-value pairs.
 --
@@ -123,6 +176,10 @@ data KeyOrder
       -- ^ Keys appear in ascending order.
     | Scrambled
       -- ^ Keys appear in a scrambled order.
+
+instance NFData KeyOrder where
+    rnf Ascending = ()
+    rnf Scrambled = ()
 
 keyOrderLabel :: KeyOrder -> String
 keyOrderLabel Ascending = "ascending keys"
@@ -134,6 +191,16 @@ data Size = Size
     { uniqueKeys :: Int
     , valuesPerKey :: Int
     }
+
+instance NFData Size where
+    rnf (Size u v) = rnf (u, v)
+
+-- | The input for a benchmark case with streamed input.
+--
+data StreamedInput v = StreamedInput (Int -> v) KeyOrder Size
+
+instance NFData (StreamedInput v) where
+    rnf (StreamedInput f k s) = rwhnf f `seq` rnf (k, s)
 
 -- | Labels a benchmark case for 'fromList'.
 --
