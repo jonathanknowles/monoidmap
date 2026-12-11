@@ -48,24 +48,7 @@ benchmark =
 
 fromListCases =
     [ (caseTitle size, kvs)
-    | size <-
-        [ Size {uniqueKeys =   16, valuesPerKey =   1}
-        , Size {uniqueKeys =   16, valuesPerKey =   2}
-        , Size {uniqueKeys =   16, valuesPerKey =   4}
-        , Size {uniqueKeys =   16, valuesPerKey =   8}
-        , Size {uniqueKeys =   16, valuesPerKey =  16}
-        , Size {uniqueKeys =   16, valuesPerKey =  32}
-        , Size {uniqueKeys =   16, valuesPerKey =  64}
-        , Size {uniqueKeys =   16, valuesPerKey = 128}
-        , Size {uniqueKeys =   16, valuesPerKey = 256}
-        , Size {uniqueKeys = 1024, valuesPerKey =   1}
-        , Size {uniqueKeys = 1024, valuesPerKey =   2}
-        , Size {uniqueKeys = 1024, valuesPerKey =   4}
-        , Size {uniqueKeys = 1024, valuesPerKey =   8}
-        , Size {uniqueKeys = 1024, valuesPerKey =  16}
-        , Size {uniqueKeys = 1024, valuesPerKey =  32}
-        , Size {uniqueKeys = 1024, valuesPerKey =  64}
-        ]
+    | size <- fromListSizes
     , let kvs = keyValuePairs
             (uniqueKeys size) (uniqueKeys size * valuesPerKey size)
     ]
@@ -93,6 +76,26 @@ keyValuePairs uniqueKeyCount valueCount =
     scrambledKeys = sortOn scramble [0 .. uniqueKeyCount - 1]
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
     knuthMultiplier = 2_654_435_761
+
+fromListSizes :: [Size]
+fromListSizes =
+    [ Size {uniqueKeys =   16, valuesPerKey =   1}
+    , Size {uniqueKeys =   16, valuesPerKey =   2}
+    , Size {uniqueKeys =   16, valuesPerKey =   4}
+    , Size {uniqueKeys =   16, valuesPerKey =   8}
+    , Size {uniqueKeys =   16, valuesPerKey =  16}
+    , Size {uniqueKeys =   16, valuesPerKey =  32}
+    , Size {uniqueKeys =   16, valuesPerKey =  64}
+    , Size {uniqueKeys =   16, valuesPerKey = 128}
+    , Size {uniqueKeys =   16, valuesPerKey = 256}
+    , Size {uniqueKeys = 1024, valuesPerKey =   1}
+    , Size {uniqueKeys = 1024, valuesPerKey =   2}
+    , Size {uniqueKeys = 1024, valuesPerKey =   4}
+    , Size {uniqueKeys = 1024, valuesPerKey =   8}
+    , Size {uniqueKeys = 1024, valuesPerKey =  16}
+    , Size {uniqueKeys = 1024, valuesPerKey =  32}
+    , Size {uniqueKeys = 1024, valuesPerKey =  64}
+    ]
 
 -- Applies the given function to every value of every case.
 --
