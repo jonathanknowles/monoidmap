@@ -173,7 +173,6 @@ jobs:
           cabal bench all
           -j1
           --builddir=${{ env.cabal-build-dir }}
-          || true
 
       - name: Documentation (Generation)
         if: |
