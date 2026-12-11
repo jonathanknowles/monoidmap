@@ -38,6 +38,7 @@ common extensions
         GeneralizedNewtypeDeriving
         LambdaCase
         MultiParamTypeClasses
+        NamedFieldPuns
         NoImplicitPrelude
         NumericUnderscores
         ScopedTypeVariables
