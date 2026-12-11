@@ -169,11 +169,24 @@ jobs:
           --builddir=${{ env.cabal-build-dir }}
 
       - name: Benchmark
+        env:
+          # Run the benchmarks with a precision that depends on the context.
+          # For tasty-bench, this is controlled with the `--stdev` argument.
+          # A value of "Infinity" gives the least precision possible: each
+          # benchmark runs as few times as possible.
+          stdev-by-event: >-
+            {
+              "pull_request":      "Infinity",
+              "push":              "Infinity",
+              "workflow_dispatch": "Infinity",
+              "schedule":          "1"
+            }
         run: >
           cabal bench all
           -j1
           --builddir=${{ env.cabal-build-dir }}
-          || true
+          --benchmark-option=--stdev=${{
+          fromJSON(env.stdev-by-event)[github.event_name] }}
 
       - name: Documentation (Generation)
         if: |
