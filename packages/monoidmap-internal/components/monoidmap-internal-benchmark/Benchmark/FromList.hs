@@ -47,31 +47,32 @@ benchmark =
         ]
 
 fromListCases =
-    [ (caseTitle keyCount valuesPerKey, kvs)
-    | (keyCount, valuesPerKey) <-
-        [ (  16,   1)
-        , (  16,   2)
-        , (  16,   4)
-        , (  16,   8)
-        , (  16,  16)
-        , (  16,  32)
-        , (  16,  64)
-        , (  16, 128)
-        , (  16, 256)
-        , (1024,   1)
-        , (1024,   2)
-        , (1024,   4)
-        , (1024,   8)
-        , (1024,  16)
-        , (1024,  32)
-        , (1024,  64)
+    [ (caseTitle size, kvs)
+    | size <-
+        [ Size {uniqueKeys =   16, valuesPerKey =   1}
+        , Size {uniqueKeys =   16, valuesPerKey =   2}
+        , Size {uniqueKeys =   16, valuesPerKey =   4}
+        , Size {uniqueKeys =   16, valuesPerKey =   8}
+        , Size {uniqueKeys =   16, valuesPerKey =  16}
+        , Size {uniqueKeys =   16, valuesPerKey =  32}
+        , Size {uniqueKeys =   16, valuesPerKey =  64}
+        , Size {uniqueKeys =   16, valuesPerKey = 128}
+        , Size {uniqueKeys =   16, valuesPerKey = 256}
+        , Size {uniqueKeys = 1024, valuesPerKey =   1}
+        , Size {uniqueKeys = 1024, valuesPerKey =   2}
+        , Size {uniqueKeys = 1024, valuesPerKey =   4}
+        , Size {uniqueKeys = 1024, valuesPerKey =   8}
+        , Size {uniqueKeys = 1024, valuesPerKey =  16}
+        , Size {uniqueKeys = 1024, valuesPerKey =  32}
+        , Size {uniqueKeys = 1024, valuesPerKey =  64}
         ]
-    , let kvs = keyValuePairs keyCount (keyCount * valuesPerKey)
+    , let kvs = keyValuePairs
+            (uniqueKeys size) (uniqueKeys size * valuesPerKey size)
     ]
   where
-    caseTitle keyCount valuesPerKey = unwords
-        [ "(" <>           "keys: " <> show     keyCount <> ")"
-        , "(" <> "values per key: " <> show valuesPerKey <> ")"
+    caseTitle size = unwords
+        [ "(" <>           "keys: " <> show (uniqueKeys   size) <> ")"
+        , "(" <> "values per key: " <> show (valuesPerKey size) <> ")"
         ]
 
 fromListCasesWithLists =
@@ -97,3 +98,12 @@ keyValuePairs uniqueKeyCount valueCount =
 --
 withValues :: (v1 -> v2) -> [(String, [(k, v1)])] -> [(String, [(k, v2)])]
 withValues f cases = [(label, fmap f <$> kvs) | (label, kvs) <- cases]
+
+-- | The size of a list of key-value pairs.
+--
+data Size = Size
+    { uniqueKeys
+        :: !Int
+    , valuesPerKey
+        :: !Int
+    }
