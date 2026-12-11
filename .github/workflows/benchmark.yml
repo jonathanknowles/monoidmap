@@ -1,0 +1,104 @@
+name: Benchmark
+on:
+  # Runs whenever the `benchmark` label is added to a pull request.
+  pull_request:
+    types:
+      - labeled
+jobs:
+
+  # Benchmarks the pull request against its base branch, on the same runner.
+  benchmark:
+    name: ubuntu-latest-ghc-${{ matrix.ghc }}
+    if: github.event.label.name == 'benchmark'
+    runs-on: ubuntu-latest
+    strategy:
+      # Each version of GHC is benchmarked to completion, even if benchmarking
+      # with another version fails.
+      fail-fast: false
+      matrix:
+        ghc:
+          - '9.2'
+          - '9.4'
+          - '9.6'
+          - '9.8'
+          - '9.10'
+          - '9.12'
+          - '9.14'
+    env:
+      cabal-build-dir: dist-newstyle
+      # The target relative standard deviation (%) of each benchmark:
+      stdev: 1
+      # Benchmark suites, run in series:
+      suites: >-
+        monoidmap-examples-benchmark
+        monoidmap-internal-benchmark
+    steps:
+      # GitHub checks out a merge commit whose first parent is the tip of the
+      # base branch, so two commits are fetched to make that parent available.
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Environment
+        uses: haskell-actions/setup@v2
+        id: setup-haskell-cabal
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: '3.16'
+
+      # Configured exactly as in the build workflow, so that the cache saved
+      # by that workflow can be reused here.
+      - name: Configure
+        run: >
+          cabal configure
+          --builddir=${{ env.cabal-build-dir }}
+          --enable-tests
+          --enable-benchmarks
+          --enable-documentation
+          --test-show-details=direct
+          --write-ghc-environment-files=always
+
+      - name: Freeze
+        run: >
+          cabal freeze
+          --builddir=${{ env.cabal-build-dir }}
+
+      - name: Cache
+        uses: actions/cache/restore@v5
+        env:
+          hash: ${{ hashFiles('cabal.project.freeze') }}
+        with:
+          key: ubuntu-latest-ghc-${{ matrix.ghc }}-${{ env.hash }}
+          restore-keys: |
+            ubuntu-latest-ghc-${{ matrix.ghc }}-
+          path: |
+            ${{ steps.setup-haskell-cabal.outputs.cabal-store }}
+            ${{ env.cabal-build-dir }}
+
+      - name: Dependencies
+        run: >
+          cabal build all
+          --builddir=${{ env.cabal-build-dir }}
+          --only-dependencies
+
+      # Each benchmark suite writes its results to a CSV file of its own.
+      - name: Benchmark (base branch)
+        run: |
+          git checkout --quiet HEAD^1
+          for suite in ${{ env.suites }}; do
+            cabal bench "$suite" \
+              --builddir=${{ env.cabal-build-dir }} \
+              --benchmark-option=--stdev=${{ env.stdev }} \
+              --benchmark-option=--csv="$RUNNER_TEMP/$suite.csv"
+          done
+          git checkout --quiet -
+
+      - name: Benchmark (pull request)
+        run: |
+          for suite in ${{ env.suites }}; do
+            cabal bench "$suite" \
+              --builddir=${{ env.cabal-build-dir }} \
+              --benchmark-option=--stdev=${{ env.stdev }} \
+              --benchmark-option=--baseline="$RUNNER_TEMP/$suite.csv"
+          done
