@@ -48,14 +48,13 @@ benchmark =
 
 fromListCases =
     [ (caseTitle size, kvs)
-    | size <- fromListSizes
-    , let kvs = keyValuePairs
-            (uniqueKeys size) (uniqueKeys size * valuesPerKey size)
+    | size@Size {uniqueKeys, valuesPerKey} <- fromListSizes
+    , let kvs = keyValuePairs uniqueKeys (uniqueKeys * valuesPerKey)
     ]
   where
-    caseTitle size = unwords
-        [ "(" <>           "keys: " <> show (uniqueKeys   size) <> ")"
-        , "(" <> "values per key: " <> show (valuesPerKey size) <> ")"
+    caseTitle Size {uniqueKeys, valuesPerKey} = unwords
+        [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
+        , "(" <> "values per key: " <> show valuesPerKey <> ")"
         ]
 
 fromListCasesWithLists =
