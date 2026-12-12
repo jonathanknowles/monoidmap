@@ -29,11 +29,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesLeftReductive
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Property, cover, (===) )
 
@@ -48,12 +48,12 @@ spec = describe "Prefixes" $ do
 specFor
     :: forall k v. (Test k v, LeftReductive v) => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
-    it "prop_stripPrefix_isJust" $
-        prop_stripPrefix_isJust
-            @k @v & property
-    it "prop_stripPrefix_mappend" $
-        prop_stripPrefix_mappend
-            @k @v & property
+    prop
+        "prop_stripPrefix_isJust"
+        (prop_stripPrefix_isJust @k @v)
+    prop
+        "prop_stripPrefix_mappend"
+        (prop_stripPrefix_mappend @k @v)
 
 prop_stripPrefix_isJust
     :: (Test k v, LeftReductive v)

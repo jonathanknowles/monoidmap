@@ -29,11 +29,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Property, cover, (===) )
 
@@ -49,24 +49,24 @@ spec = describe "Membership" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    it "prop_nonNullKeys_get" $
-        prop_nonNullKeys_get
-            @k @v & property
-    it "prop_nullify_get" $
-        prop_nullify_get
-            @k @v & property
-    it "prop_nullify_nonNullKey" $
-        prop_nullify_nonNullKey
-            @k @v & property
-    it "prop_nullify_nonNullKeys" $
-        prop_nullify_nonNullKeys
-            @k @v & property
-    it "prop_nullifyKeysIn_get" $
-        prop_nullifyKeysIn_get
-            @k @v & property
-    it "prop_nullifyKeysNotIn_get" $
-        prop_nullifyKeysNotIn_get
-            @k @v & property
+    prop
+        "prop_nonNullKeys_get"
+        (prop_nonNullKeys_get @k @v)
+    prop
+        "prop_nullify_get"
+        (prop_nullify_get @k @v)
+    prop
+        "prop_nullify_nonNullKey"
+        (prop_nullify_nonNullKey @k @v)
+    prop
+        "prop_nullify_nonNullKeys"
+        (prop_nullify_nonNullKeys @k @v)
+    prop
+        "prop_nullifyKeysIn_get"
+        (prop_nullifyKeysIn_get @k @v)
+    prop
+        "prop_nullifyKeysNotIn_get"
+        (prop_nullifyKeysNotIn_get @k @v)
 
 prop_nonNullKeys_get
     :: Test k v => MonoidMap k v -> Property

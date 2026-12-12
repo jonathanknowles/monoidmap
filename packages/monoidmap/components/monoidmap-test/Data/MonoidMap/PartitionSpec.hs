@@ -25,11 +25,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun, applyFun2, cover, (===) )
 
@@ -45,33 +45,33 @@ spec = describe "Partitioning" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    it "prop_partition_filter" $
-        prop_partition_filter
-            @k @v & property
-    it "prop_partition_append" $
-        prop_partition_append
-            @k @v & property
-    it "prop_partition_disjoint" $
-        prop_partition_disjoint
-            @k @v & property
-    it "prop_partitionKeys_filterKeys" $
-        prop_partitionKeys_filterKeys
-            @k @v & property
-    it "prop_partitionKeys_append" $
-        prop_partitionKeys_append
-            @k @v & property
-    it "prop_partitionKeys_disjoint" $
-        prop_partitionKeys_disjoint
-            @k @v & property
-    it "prop_partitionWithKey_filterWithKey" $
-        prop_partitionWithKey_filterWithKey
-            @k @v & property
-    it "prop_partitionWithKey_append" $
-        prop_partitionWithKey_append
-            @k @v & property
-    it "prop_partitionWithKey_disjoint" $
-        prop_partitionWithKey_disjoint
-            @k @v & property
+    prop
+        "prop_partition_filter"
+        (prop_partition_filter @k @v)
+    prop
+        "prop_partition_append"
+        (prop_partition_append @k @v)
+    prop
+        "prop_partition_disjoint"
+        (prop_partition_disjoint @k @v)
+    prop
+        "prop_partitionKeys_filterKeys"
+        (prop_partitionKeys_filterKeys @k @v)
+    prop
+        "prop_partitionKeys_append"
+        (prop_partitionKeys_append @k @v)
+    prop
+        "prop_partitionKeys_disjoint"
+        (prop_partitionKeys_disjoint @k @v)
+    prop
+        "prop_partitionWithKey_filterWithKey"
+        (prop_partitionWithKey_filterWithKey @k @v)
+    prop
+        "prop_partitionWithKey_append"
+        (prop_partitionWithKey_append @k @v)
+    prop
+        "prop_partitionWithKey_disjoint"
+        (prop_partitionWithKey_disjoint @k @v)
 
 prop_partition_filter
     :: Test k v => Fun v Bool -> MonoidMap k v -> Property

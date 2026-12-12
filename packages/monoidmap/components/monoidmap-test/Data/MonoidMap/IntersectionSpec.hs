@@ -29,12 +29,12 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesGCDMonoid
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun2, conjoin, cover, expectFailure, (===) )
 
@@ -54,25 +54,25 @@ spec = describe "Intersection" $ do
 
 specMonoidNull :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specMonoidNull = makeSpec $ do
-    it "prop_intersectionWith_get" $
-        prop_intersectionWith_get
-            @k @v & property
-    it "prop_intersectionWith_get_total" $
-        prop_intersectionWith_get_total
-            @k @v & property
-    it "prop_intersectionWith_get_total_failure" $
-        prop_intersectionWith_get_total_failure
-            @k @v & property
-    it "prop_intersectionWith_intersectionWithA" $
-        prop_intersectionWith_intersectionWithA
-            @k @v & property
+    prop
+        "prop_intersectionWith_get"
+        (prop_intersectionWith_get @k @v)
+    prop
+        "prop_intersectionWith_get_total"
+        (prop_intersectionWith_get_total @k @v)
+    prop
+        "prop_intersectionWith_get_total_failure"
+        (prop_intersectionWith_get_total_failure @k @v)
+    prop
+        "prop_intersectionWith_intersectionWithA"
+        (prop_intersectionWith_intersectionWithA @k @v)
 
 specGCDMonoid
     :: forall k v. (Test k v, GCDMonoid v) => Proxy k -> Proxy v -> Spec
 specGCDMonoid = makeSpec $ do
-    it "prop_intersection_isSubmapOf" $
-        prop_intersection_isSubmapOf
-            @k @v & property
+    prop
+        "prop_intersection_isSubmapOf"
+        (prop_intersection_isSubmapOf @k @v)
 
 prop_intersection_isSubmapOf
     :: (Test k v, GCDMonoid v)

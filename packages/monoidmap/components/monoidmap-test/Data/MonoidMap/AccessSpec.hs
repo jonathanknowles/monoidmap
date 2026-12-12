@@ -26,11 +26,11 @@ import Test.Common
     , TestValueType (TestValueType)
     , describeAll
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun, Property, applyFun, cover, (===) )
 
@@ -51,35 +51,35 @@ specFor = makeSpec $ do
 
     describe "get" $
         describeAll Implementations.get $ \get -> do
-            it "prop_get_nonNullKey" $
-                prop_get_nonNullKey
-                    @k @v get & property
-            it "prop_get_nonNullKeys" $
-                prop_get_nonNullKeys
-                    @k @v get & property
-            it "prop_get_toMap" $
-                prop_get_toMap
-                    @k @v get & property
+            prop
+                "prop_get_nonNullKey"
+                (prop_get_nonNullKey @k @v get)
+            prop
+                "prop_get_nonNullKeys"
+                (prop_get_nonNullKeys @k @v get)
+            prop
+                "prop_get_toMap"
+                (prop_get_toMap @k @v get)
 
     describe "set" $ do
-        it "prop_set_get" $
-            prop_set_get
-                @k @v & property
-        it "prop_set_nonNullKey" $
-            prop_set_nonNullKey
-                @k @v & property
-        it "prop_set_nonNullKeys" $
-            prop_set_nonNullKeys
-                @k @v & property
-        it "prop_set_toList" $
-            prop_set_toList
-                @k @v & property
+        prop
+            "prop_set_get"
+            (prop_set_get @k @v)
+        prop
+            "prop_set_nonNullKey"
+            (prop_set_nonNullKey @k @v)
+        prop
+            "prop_set_nonNullKeys"
+            (prop_set_nonNullKeys @k @v)
+        prop
+            "prop_set_toList"
+            (prop_set_toList @k @v)
 
     describe "adjust" $
         describeAll Implementations.adjust $ \adjust -> do
-            it "prop_adjust_get_set" $
-                prop_adjust_get_set
-                    @k @v adjust & property
+            prop
+                "prop_adjust_get_set"
+                (prop_adjust_get_set @k @v adjust)
 
 --------------------------------------------------------------------------------
 -- Get

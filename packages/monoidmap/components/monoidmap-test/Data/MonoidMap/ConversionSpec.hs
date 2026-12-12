@@ -32,11 +32,11 @@ import Test.Common
     , TestValueType (TestValueType)
     , describeAll
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun, applyFun2, cover, (===) )
 
@@ -60,78 +60,78 @@ specFor = makeSpec $ do
 
     describe "fromList" $
         describeAll Implementations.fromList $ \fromList -> do
-            it "prop_fromList_get" $
-                prop_fromList_get
-                    @k @v fromList & property
-            it "prop_fromList_get_mconcat" $
-                prop_fromList_get_mconcat
-                    @k @v fromList & property
-            it "prop_fromList_mempty" $
-                prop_fromList_mempty
-                    @k @v fromList & property
-            it "prop_fromList_mappend" $
-                prop_fromList_mappend
-                    @k @v fromList & property
-            it "prop_fromList_singleton" $
-                prop_fromList_singleton
-                    @k @v fromList & property
-            it "prop_fromList_foldMap_singleton" $
-                prop_fromList_foldMap_singleton
-                    @k @v fromList & property
-            it "prop_fromList_toMap" $
-                prop_fromList_toMap
-                    @k @v fromList & property
-            it "prop_fromList_toList" $
-                prop_fromList_toList
-                    @k @v fromList & property
-            it "prop_toList_fromList" $
-                prop_toList_fromList
-                    @k @v fromList & property
+            prop
+                "prop_fromList_get"
+                (prop_fromList_get @k @v fromList)
+            prop
+                "prop_fromList_get_mconcat"
+                (prop_fromList_get_mconcat @k @v fromList)
+            prop
+                "prop_fromList_mempty"
+                (prop_fromList_mempty @k @v fromList)
+            prop
+                "prop_fromList_mappend"
+                (prop_fromList_mappend @k @v fromList)
+            prop
+                "prop_fromList_singleton"
+                (prop_fromList_singleton @k @v fromList)
+            prop
+                "prop_fromList_foldMap_singleton"
+                (prop_fromList_foldMap_singleton @k @v fromList)
+            prop
+                "prop_fromList_toMap"
+                (prop_fromList_toMap @k @v fromList)
+            prop
+                "prop_fromList_toList"
+                (prop_fromList_toList @k @v fromList)
+            prop
+                "prop_toList_fromList"
+                (prop_toList_fromList @k @v fromList)
 
     describe "fromListWith" $ do
-        it "prop_fromListWith_get" $
-            prop_fromListWith_get
-                @k @v & property
-        it "prop_fromListWith_get_foldl1" $
-            prop_fromListWith_get_foldl1
-                @k @v & property
-        it "prop_fromListWith_mappend_fromList" $
-            prop_fromListWith_mappend_fromList
-                @k @v & property
+        prop
+            "prop_fromListWith_get"
+            (prop_fromListWith_get @k @v)
+        prop
+            "prop_fromListWith_get_foldl1"
+            (prop_fromListWith_get_foldl1 @k @v)
+        prop
+            "prop_fromListWith_mappend_fromList"
+            (prop_fromListWith_mappend_fromList @k @v)
 
     describe "toList" $ do
-        it "prop_toList_sort" $
-            prop_toList_sort
-                @k @v & property
+        prop
+            "prop_toList_sort"
+            (prop_toList_sort @k @v)
 
     describe "fromMap" $
         describeAll Implementations.fromMap $ \fromMap -> do
-            it "prop_fromMap_get" $
-                prop_fromMap_get
-                    @k @v fromMap & property
-            it "prop_fromMap_toMap" $
-                prop_fromMap_toMap
-                    @k @v fromMap & property
-            it "prop_toMap_fromMap" $
-                prop_toMap_fromMap
-                    @k @v fromMap & property
+            prop
+                "prop_fromMap_get"
+                (prop_fromMap_get @k @v fromMap)
+            prop
+                "prop_fromMap_toMap"
+                (prop_fromMap_toMap @k @v fromMap)
+            prop
+                "prop_toMap_fromMap"
+                (prop_toMap_fromMap @k @v fromMap)
 
     describe "fromMapWith" $
         describeAll Implementations.fromMapWith $ \fromMapWith -> do
-            it "prop_fromMapWith_fromMap" $
-                prop_fromMapWith_fromMap
-                    @k @v fromMapWith & property
-            it "prop_fromMapWith_get" $
-                prop_fromMapWith_get
-                    @k @v fromMapWith & property
-            it "prop_fromMapWith_toMap" $
-                prop_fromMapWith_toMap
-                    @k @v fromMapWith & property
+            prop
+                "prop_fromMapWith_fromMap"
+                (prop_fromMapWith_fromMap @k @v fromMapWith)
+            prop
+                "prop_fromMapWith_get"
+                (prop_fromMapWith_get @k @v fromMapWith)
+            prop
+                "prop_fromMapWith_toMap"
+                (prop_fromMapWith_toMap @k @v fromMapWith)
 
     describe "fromSet" $ do
-        it "prop_fromSet_get" $
-            prop_fromSet_get
-                @k @v & property
+        prop
+            "prop_fromSet_get"
+            (prop_fromSet_get @k @v)
 
 --------------------------------------------------------------------------------
 -- Conversion to and from lists

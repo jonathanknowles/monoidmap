@@ -29,11 +29,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesRightReductive
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Property, cover, (===) )
 
@@ -48,12 +48,12 @@ spec = describe "Suffixes" $ do
 specFor
     :: forall k v. (Test k v, RightReductive v) => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
-    it "prop_stripSuffix_isJust" $
-        prop_stripSuffix_isJust
-            @k @v & property
-    it "prop_stripSuffix_mappend" $
-        prop_stripSuffix_mappend
-            @k @v & property
+    prop
+        "prop_stripSuffix_isJust"
+        (prop_stripSuffix_isJust @k @v)
+    prop
+        "prop_stripSuffix_mappend"
+        (prop_stripSuffix_mappend @k @v)
 
 prop_stripSuffix_isJust
     :: (Test k v, RightReductive v)

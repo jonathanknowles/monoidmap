@@ -23,11 +23,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Property, cover, (===) )
 
@@ -45,27 +45,27 @@ spec = describe "Singletons" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    it "prop_singleton_get" $
-        prop_singleton_get
-            @k @v & property
-    it "prop_singleton_nonNullKey" $
-        prop_singleton_nonNullKey
-            @k @v & property
-    it "prop_singleton_nonNullKeys" $
-        prop_singleton_nonNullKeys
-            @k @v & property
-    it "prop_singleton_null" $
-        prop_singleton_null
-            @k @v & property
-    it "prop_singleton_nullify" $
-        prop_singleton_nullify
-            @k @v & property
-    it "prop_singleton_nonNullCount" $
-        prop_singleton_nonNullCount
-            @k @v & property
-    it "prop_singleton_toList" $
-        prop_singleton_toList
-            @k @v & property
+    prop
+        "prop_singleton_get"
+        (prop_singleton_get @k @v)
+    prop
+        "prop_singleton_nonNullKey"
+        (prop_singleton_nonNullKey @k @v)
+    prop
+        "prop_singleton_nonNullKeys"
+        (prop_singleton_nonNullKeys @k @v)
+    prop
+        "prop_singleton_null"
+        (prop_singleton_null @k @v)
+    prop
+        "prop_singleton_nullify"
+        (prop_singleton_nullify @k @v)
+    prop
+        "prop_singleton_nonNullCount"
+        (prop_singleton_nonNullCount @k @v)
+    prop
+        "prop_singleton_toList"
+        (prop_singleton_toList @k @v)
 
 prop_singleton_get
     :: Test k v => k -> v -> Property

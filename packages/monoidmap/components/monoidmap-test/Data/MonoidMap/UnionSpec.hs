@@ -29,12 +29,12 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesLCMMonoid
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun2, conjoin, cover, expectFailure, (===) )
 
@@ -54,25 +54,25 @@ spec = describe "Union" $ do
 
 specMonoidNull :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specMonoidNull = makeSpec $ do
-    it "prop_unionWith_get" $
-        prop_unionWith_get
-            @k @v & property
-    it "prop_unionWith_get_total" $
-        prop_unionWith_get_total
-            @k @v & property
-    it "prop_unionWith_get_total_failure" $
-        prop_unionWith_get_total_failure
-            @k @v & property
-    it "prop_unionWith_unionWithA" $
-        prop_unionWith_unionWithA
-            @k @v & property
+    prop
+        "prop_unionWith_get"
+        (prop_unionWith_get @k @v)
+    prop
+        "prop_unionWith_get_total"
+        (prop_unionWith_get_total @k @v)
+    prop
+        "prop_unionWith_get_total_failure"
+        (prop_unionWith_get_total_failure @k @v)
+    prop
+        "prop_unionWith_unionWithA"
+        (prop_unionWith_unionWithA @k @v)
 
 specLCMMonoid
     :: forall k v. (Test k v, LCMMonoid v) => Proxy k -> Proxy v -> Spec
 specLCMMonoid = makeSpec $ do
-    it "prop_union_isSubmapOf" $
-        prop_union_isSubmapOf
-            @k @v & property
+    prop
+        "prop_union_isSubmapOf"
+        (prop_union_isSubmapOf @k @v)
 
 prop_union_isSubmapOf
     :: (Test k v, LCMMonoid v)
