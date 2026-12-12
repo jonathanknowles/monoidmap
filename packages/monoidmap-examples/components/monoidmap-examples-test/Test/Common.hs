@@ -6,19 +6,27 @@
 -- License: Apache-2.0
 --
 module Test.Common
-    () where
+    ( prop
+    ) where
 
 import Prelude
 
 import Data.Text
     ( Text )
+import GHC.Stack
+    ( HasCallStack )
 import Numeric.Natural
     ( Natural )
+import Test.Hspec
+    ( Spec, it )
 import Test.QuickCheck
     ( Arbitrary (..)
     , CoArbitrary (..)
     , Function (..)
+    , Property
+    , Testable
     , arbitrarySizedNatural
+    , checkCoverage
     , coarbitraryIntegral
     , coarbitraryShow
     , frequency
@@ -29,6 +37,7 @@ import Test.QuickCheck
     )
 
 import qualified Data.Text as Text
+import qualified Test.QuickCheck as QC
 
 --------------------------------------------------------------------------------
 -- Arbitrary instances
@@ -65,3 +74,18 @@ instance CoArbitrary Text where
 
 instance Function Text where
     function = functionShow
+
+--------------------------------------------------------------------------------
+-- Utilities
+--------------------------------------------------------------------------------
+
+-- | Specifies a property with the given name.
+--
+-- The 'HasCallStack' constraint lets hspec report where a property is
+-- specified if it fails.
+--
+prop :: (HasCallStack, Testable t) => String -> t -> Spec
+prop name = it name . property
+
+property :: Testable t => t -> Property
+property = checkCoverage . QC.property
