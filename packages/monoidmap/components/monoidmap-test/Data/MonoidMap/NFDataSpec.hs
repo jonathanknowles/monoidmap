@@ -29,9 +29,9 @@ import Data.MonoidMap
 import GHC.Generics
     ( Generic )
 import Test.Common
-    ( property )
+    ( prop )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Arbitrary (arbitrary, shrink)
     , Gen
@@ -157,35 +157,35 @@ spec :: Spec
 spec = do
 
     describe "Box" $ do
-        it "prop_Box_rnf" $
-            prop_Box_rnf
-                @TestValue & property
-        it "prop_Box_rwhnf" $
-            prop_Box_rwhnf
-                @TestValue & property
+        prop
+            "prop_Box_rnf"
+            (prop_Box_rnf @TestValue)
+        prop
+            "prop_Box_rwhnf"
+            (prop_Box_rwhnf @TestValue)
 
     describe "MonoidMap" $ do
-        it "prop_MonoidMap_rnf" $
-            prop_MonoidMap_rnf
-                @TestKey @TestValue & property
-        it "prop_MonoidMap_liftRnf_rnf" $
-            prop_MonoidMap_liftRnf_rnf
-                @TestKey @TestValue & property
-        it "prop_MonoidMap_liftRnf_ignore" $
-            prop_MonoidMap_liftRnf_ignore
-                @TestKey @TestValue & property
-        it "prop_MonoidMap_liftRnf2_rnf_rnf" $
-            prop_MonoidMap_liftRnf2_rnf_rnf
-                @TestKey @TestValue & property
-        it "prop_MonoidMap_liftRnf2_rnf_ignore" $
-            prop_MonoidMap_liftRnf2_rnf_ignore
-                @TestKey @TestValue & property
-        it "prop_MonoidMap_liftRnf2_ignore_rnf" $
-            prop_MonoidMap_liftRnf2_ignore_rnf
-                @TestKey @TestValue & property
-        it "prop_MonoidMap_liftRnf2_ignore_ignore" $
-            prop_MonoidMap_liftRnf2_ignore_ignore
-                @TestKey @TestValue & property
+        prop
+            "prop_MonoidMap_rnf"
+            (prop_MonoidMap_rnf @TestKey @TestValue)
+        prop
+            "prop_MonoidMap_liftRnf_rnf"
+            (prop_MonoidMap_liftRnf_rnf @TestKey @TestValue)
+        prop
+            "prop_MonoidMap_liftRnf_ignore"
+            (prop_MonoidMap_liftRnf_ignore @TestKey @TestValue)
+        prop
+            "prop_MonoidMap_liftRnf2_rnf_rnf"
+            (prop_MonoidMap_liftRnf2_rnf_rnf @TestKey @TestValue)
+        prop
+            "prop_MonoidMap_liftRnf2_rnf_ignore"
+            (prop_MonoidMap_liftRnf2_rnf_ignore @TestKey @TestValue)
+        prop
+            "prop_MonoidMap_liftRnf2_ignore_rnf"
+            (prop_MonoidMap_liftRnf2_ignore_rnf @TestKey @TestValue)
+        prop
+            "prop_MonoidMap_liftRnf2_ignore_ignore"
+            (prop_MonoidMap_liftRnf2_ignore_ignore @TestKey @TestValue)
 
 --------------------------------------------------------------------------------
 -- Properties: Box

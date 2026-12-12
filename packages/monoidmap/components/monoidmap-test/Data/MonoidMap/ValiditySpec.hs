@@ -49,6 +49,7 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
+    , prop
     , property
     , testValueTypesGCDMonoid
     , testValueTypesGroup
@@ -63,7 +64,7 @@ import Test.Common
     , testValueTypesRightReductive
     )
 import Test.Hspec
-    ( Spec, it )
+    ( Spec )
 import Test.QuickCheck
     ( Fun
     , Property
@@ -132,99 +133,99 @@ spec = do
 specValidMonoidNull
     :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specValidMonoidNull = makeSpec $ do
-    it "propValid_fromList" $
-        propValid_fromList
-            @k @v & property
-    it "propValid_fromListWith" $
-        propValid_fromListWith
-            @k @v & property
-    it "propValid_fromMap" $
-        propValid_fromMap
-            @k @v & property
-    it "propValid_fromMapWith" $
-        propValid_fromMapWith
-            @k @v & property
-    it "propValid_fromSet" $
-        propValid_fromSet
-            @k @v & property
-    it "propValid_singleton" $
-        propValid_singleton
-            @k @v & property
-    it "propValid_set" $
-        propValid_set
-            @k @v & property
-    it "propValid_adjust" $
-        propValid_adjust
-            @k @v & property
-    it "propValid_nullify" $
-        propValid_nullify
-            @k @v & property
-    it "propValid_take" $
-        propValid_take
-            @k @v & property
-    it "propValid_drop" $
-        propValid_drop
-            @k @v & property
-    it "propValid_splitAt" $
-        propValid_splitAt
-            @k @v & property
-    it "propValid_filter" $
-        propValid_filter
-            @k @v & property
-    it "propValid_filterKeys" $
-        propValid_filterKeys
-            @k @v & property
-    it "propValid_filterWithKey" $
-        propValid_filterWithKey
-            @k @v & property
-    it "propValid_partition" $
-        propValid_partition
-            @k @v & property
-    it "propValid_partitionKeys" $
-        propValid_partitionKeys
-            @k @v & property
-    it "propValid_partitionWithKey" $
-        propValid_partitionWithKey
-            @k @v & property
-    it "propValid_map" $
-        propValid_map
-            @k @v & property
-    it "propValid_mapKeys" $
-        propValid_mapKeys
-            @k @v & property
-    it "propValid_mapKeysWith" $
-        propValid_mapKeysWith
-            @k @v & property
-    it "propValid_mapWithKey" $
-        propValid_mapWithKey
-            @k @v & property
-    it "propValid_mapAccumL" $
-        propValid_mapAccumL
-            @k @v & property
-    it "propValid_mapAccumR" $
-        propValid_mapAccumR
-            @k @v & property
-    it "propValid_mapAccumLWithKey" $
-        propValid_mapAccumLWithKey
-            @k @v & property
-    it "propValid_mapAccumRWithKey" $
-        propValid_mapAccumRWithKey
-            @k @v & property
-    it "propValid_traverse" $
-        propValid_traverse
-            @k @v & property
-    it "propValid_traverseWithKey" $
-        propValid_traverseWithKey
-            @k @v & property
-    it "propValid_intersectionWith" $
-        propValid_intersectionWith
-            @k @v & property
-    it "propValid_unionWith" $
-        propValid_unionWith
-            @k @v & property
-    it "propValid_append" $
-        propValid_append
-            @k @v & property
+    prop
+        "propValid_fromList"
+        (propValid_fromList @k @v)
+    prop
+        "propValid_fromListWith"
+        (propValid_fromListWith @k @v)
+    prop
+        "propValid_fromMap"
+        (propValid_fromMap @k @v)
+    prop
+        "propValid_fromMapWith"
+        (propValid_fromMapWith @k @v)
+    prop
+        "propValid_fromSet"
+        (propValid_fromSet @k @v)
+    prop
+        "propValid_singleton"
+        (propValid_singleton @k @v)
+    prop
+        "propValid_set"
+        (propValid_set @k @v)
+    prop
+        "propValid_adjust"
+        (propValid_adjust @k @v)
+    prop
+        "propValid_nullify"
+        (propValid_nullify @k @v)
+    prop
+        "propValid_take"
+        (propValid_take @k @v)
+    prop
+        "propValid_drop"
+        (propValid_drop @k @v)
+    prop
+        "propValid_splitAt"
+        (propValid_splitAt @k @v)
+    prop
+        "propValid_filter"
+        (propValid_filter @k @v)
+    prop
+        "propValid_filterKeys"
+        (propValid_filterKeys @k @v)
+    prop
+        "propValid_filterWithKey"
+        (propValid_filterWithKey @k @v)
+    prop
+        "propValid_partition"
+        (propValid_partition @k @v)
+    prop
+        "propValid_partitionKeys"
+        (propValid_partitionKeys @k @v)
+    prop
+        "propValid_partitionWithKey"
+        (propValid_partitionWithKey @k @v)
+    prop
+        "propValid_map"
+        (propValid_map @k @v)
+    prop
+        "propValid_mapKeys"
+        (propValid_mapKeys @k @v)
+    prop
+        "propValid_mapKeysWith"
+        (propValid_mapKeysWith @k @v)
+    prop
+        "propValid_mapWithKey"
+        (propValid_mapWithKey @k @v)
+    prop
+        "propValid_mapAccumL"
+        (propValid_mapAccumL @k @v)
+    prop
+        "propValid_mapAccumR"
+        (propValid_mapAccumR @k @v)
+    prop
+        "propValid_mapAccumLWithKey"
+        (propValid_mapAccumLWithKey @k @v)
+    prop
+        "propValid_mapAccumRWithKey"
+        (propValid_mapAccumRWithKey @k @v)
+    prop
+        "propValid_traverse"
+        (propValid_traverse @k @v)
+    prop
+        "propValid_traverseWithKey"
+        (propValid_traverseWithKey @k @v)
+    prop
+        "propValid_intersectionWith"
+        (propValid_intersectionWith @k @v)
+    prop
+        "propValid_unionWith"
+        (propValid_unionWith @k @v)
+    prop
+        "propValid_append"
+        (propValid_append @k @v)
 
 specValidLeftReductive
     :: forall k v. (Test k v, LeftReductive v)
@@ -232,9 +233,9 @@ specValidLeftReductive
     -> Proxy v
     -> Spec
 specValidLeftReductive = makeSpec $ do
-    it "propValid_stripPrefix" $
-        propValid_stripPrefix
-            @k @v & property
+    prop
+        "propValid_stripPrefix"
+        (propValid_stripPrefix @k @v)
 
 specValidRightReductive
     :: forall k v. (Test k v, RightReductive v)
@@ -242,9 +243,9 @@ specValidRightReductive
     -> Proxy v
     -> Spec
 specValidRightReductive = makeSpec $ do
-    it "propValid_stripSuffix" $
-        propValid_stripSuffix
-            @k @v & property
+    prop
+        "propValid_stripSuffix"
+        (propValid_stripSuffix @k @v)
 
 specValidReductive
     :: forall k v. (Test k v, Reductive v)
@@ -252,9 +253,9 @@ specValidReductive
     -> Proxy v
     -> Spec
 specValidReductive = makeSpec $ do
-    it "propValid_minusMaybe" $
-        propValid_minusMaybe
-            @k @v & property
+    prop
+        "propValid_minusMaybe"
+        (propValid_minusMaybe @k @v)
 
 specValidLeftGCDMonoid
     :: forall k v. (Test k v, LeftGCDMonoid v)
@@ -262,12 +263,12 @@ specValidLeftGCDMonoid
     -> Proxy v
     -> Spec
 specValidLeftGCDMonoid = makeSpec $ do
-    it "propValid_commonPrefix" $
-        propValid_commonPrefix
-            @k @v & property
-    it "propValid_stripCommonPrefix" $
-        propValid_stripCommonPrefix
-            @k @v & property
+    prop
+        "propValid_commonPrefix"
+        (propValid_commonPrefix @k @v)
+    prop
+        "propValid_stripCommonPrefix"
+        (propValid_stripCommonPrefix @k @v)
 
 specValidRightGCDMonoid
     :: forall k v. (Test k v, RightGCDMonoid v)
@@ -275,12 +276,12 @@ specValidRightGCDMonoid
     -> Proxy v
     -> Spec
 specValidRightGCDMonoid = makeSpec $ do
-    it "propValid_commonSuffix" $
-        propValid_commonSuffix
-            @k @v & property
-    it "propValid_stripCommonSuffix" $
-        propValid_stripCommonSuffix
-            @k @v & property
+    prop
+        "propValid_commonSuffix"
+        (propValid_commonSuffix @k @v)
+    prop
+        "propValid_stripCommonSuffix"
+        (propValid_stripCommonSuffix @k @v)
 
 specValidOverlappingGCDMonoid
     :: forall k v. (Test k v, OverlappingGCDMonoid v)
@@ -288,18 +289,18 @@ specValidOverlappingGCDMonoid
     -> Proxy v
     -> Spec
 specValidOverlappingGCDMonoid = makeSpec $ do
-    it "propValid_overlap" $
-        propValid_overlap
-            @k @v & property
-    it "propValid_stripPrefixOverlap" $
-        propValid_stripPrefixOverlap
-            @k @v & property
-    it "propValid_stripSuffixOverlap" $
-        propValid_stripSuffixOverlap
-            @k @v & property
-    it "propValid_stripOverlap" $
-        propValid_stripOverlap
-            @k @v & property
+    prop
+        "propValid_overlap"
+        (propValid_overlap @k @v)
+    prop
+        "propValid_stripPrefixOverlap"
+        (propValid_stripPrefixOverlap @k @v)
+    prop
+        "propValid_stripSuffixOverlap"
+        (propValid_stripSuffixOverlap @k @v)
+    prop
+        "propValid_stripOverlap"
+        (propValid_stripOverlap @k @v)
 
 specValidGCDMonoid
     :: forall k v. (Test k v, GCDMonoid v)
@@ -307,9 +308,9 @@ specValidGCDMonoid
     -> Proxy v
     -> Spec
 specValidGCDMonoid = makeSpec $ do
-    it "propValid_intersection" $
-        propValid_intersection
-            @k @v & property
+    prop
+        "propValid_intersection"
+        (propValid_intersection @k @v)
 
 specValidLCMMonoid
     :: forall k v. (Test k v, LCMMonoid v)
@@ -317,9 +318,9 @@ specValidLCMMonoid
     -> Proxy v
     -> Spec
 specValidLCMMonoid = makeSpec $ do
-    it "propValid_union" $
-        propValid_union
-            @k @v & property
+    prop
+        "propValid_union"
+        (propValid_union @k @v)
 
 specValidMonus
     :: forall k v. (Test k v, Monus v)
@@ -327,9 +328,9 @@ specValidMonus
     -> Proxy v
     -> Spec
 specValidMonus = makeSpec $ do
-    it "propValid_monus" $
-        propValid_monus
-            @k @v & property
+    prop
+        "propValid_monus"
+        (propValid_monus @k @v)
 
 specValidGroup
     :: forall k v. (Test k v, Group v)
@@ -337,15 +338,15 @@ specValidGroup
     -> Proxy v
     -> Spec
 specValidGroup = makeSpec $ do
-    it "propValid_minus" $
-        propValid_minus
-            @k @v & property
-    it "propValid_invert" $
-        propValid_invert
-            @k @v & property
-    it "propValid_power" $
-        propValid_power
-            @k @v & property
+    prop
+        "propValid_minus"
+        (propValid_minus @k @v)
+    prop
+        "propValid_invert"
+        (propValid_invert @k @v)
+    prop
+        "propValid_power"
+        (propValid_power @k @v)
 
 propValid
     :: Test k v => MonoidMap k v -> Property

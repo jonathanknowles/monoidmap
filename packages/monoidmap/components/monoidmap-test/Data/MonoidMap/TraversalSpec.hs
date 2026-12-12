@@ -13,8 +13,6 @@ import Prelude
 
 import Control.Monad
     ( forM_ )
-import Data.Function
-    ( (&) )
 import Data.Functor.Identity
     ( Identity (..) )
 import Data.MonoidMap
@@ -26,11 +24,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Arbitrary (..)
     , Fun (..)
@@ -58,69 +56,69 @@ specFor = makeSpec $ do
 
     describe "traverse" $ do
 
-        it "prop_traverse_@Identity" $
-            prop_traverse @Identity
-                @k @v & property
-        it "prop_traverse_@Maybe" $
-            prop_traverse @Maybe
-                @k @v & property
-        it "prop_traverse_@First" $
-            prop_traverse @First
-                @k @v & property
-        it "prop_traverse_@Last" $
-            prop_traverse @Last
-                @k @v & property
+        prop
+            "prop_traverse_@Identity"
+            (prop_traverse @Identity @k @v)
+        prop
+            "prop_traverse_@Maybe"
+            (prop_traverse @Maybe @k @v)
+        prop
+            "prop_traverse_@First"
+            (prop_traverse @First @k @v)
+        prop
+            "prop_traverse_@Last"
+            (prop_traverse @Last @k @v)
 
     describe "traverseWithKey" $ do
 
-        it "prop_traverseWithKey_@Identity" $
-            prop_traverseWithKey @Identity
-                @k @v & property
-        it "prop_traverseWithKey_@Maybe" $
-            prop_traverseWithKey @Maybe
-                @k @v & property
-        it "prop_traverseWithKey_@First" $
-            prop_traverseWithKey @First
-                @k @v & property
-        it "prop_traverseWithKey_@Last" $
-            prop_traverseWithKey @Last
-                @k @v & property
+        prop
+            "prop_traverseWithKey_@Identity"
+            (prop_traverseWithKey @Identity @k @v)
+        prop
+            "prop_traverseWithKey_@Maybe"
+            (prop_traverseWithKey @Maybe @k @v)
+        prop
+            "prop_traverseWithKey_@First"
+            (prop_traverseWithKey @First @k @v)
+        prop
+            "prop_traverseWithKey_@Last"
+            (prop_traverseWithKey @Last @k @v)
 
     describe "mapAccumL" $ do
 
-        it "prop_mapAccumL_@Int" $
-            prop_mapAccumL @Int
-                @k @v & property
-        it "prop_mapAccumL_@String" $
-            prop_mapAccumL @String
-                @k @v & property
+        prop
+            "prop_mapAccumL_@Int"
+            (prop_mapAccumL @Int @k @v)
+        prop
+            "prop_mapAccumL_@String"
+            (prop_mapAccumL @String @k @v)
 
     describe "mapAccumR" $ do
 
-        it "prop_mapAccumR_@Int" $
-            prop_mapAccumR @Int
-                @k @v & property
-        it "prop_mapAccumR_@String" $
-            prop_mapAccumR @String
-                @k @v & property
+        prop
+            "prop_mapAccumR_@Int"
+            (prop_mapAccumR @Int @k @v)
+        prop
+            "prop_mapAccumR_@String"
+            (prop_mapAccumR @String @k @v)
 
     describe "mapAccumLWithKey" $ do
 
-        it "prop_mapAccumLWithKey_@Int" $
-            prop_mapAccumLWithKey @Int
-                @k @v & property
-        it "prop_mapAccumLWithKey_@String" $
-            prop_mapAccumLWithKey @String
-                @k @v & property
+        prop
+            "prop_mapAccumLWithKey_@Int"
+            (prop_mapAccumLWithKey @Int @k @v)
+        prop
+            "prop_mapAccumLWithKey_@String"
+            (prop_mapAccumLWithKey @String @k @v)
 
     describe "mapAccumRWithKey" $ do
 
-        it "prop_mapAccumRWithKey_@Int" $
-            prop_mapAccumRWithKey @Int
-                @k @v & property
-        it "prop_mapAccumRWithKey_@String" $
-            prop_mapAccumRWithKey @String
-                @k @v & property
+        prop
+            "prop_mapAccumRWithKey_@Int"
+            (prop_mapAccumRWithKey @Int @k @v)
+        prop
+            "prop_mapAccumRWithKey_@String"
+            (prop_mapAccumRWithKey @String @k @v)
 
 prop_traverse
     :: forall t k v. Test k v

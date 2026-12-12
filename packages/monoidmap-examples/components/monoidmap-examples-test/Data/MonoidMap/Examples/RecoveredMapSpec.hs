@@ -32,9 +32,9 @@ import Data.Typeable
 import Numeric.Natural
     ( Natural )
 import Test.Common
-    ()
+    ( prop )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Arbitrary (..)
     , CoArbitrary
@@ -42,11 +42,9 @@ import Test.QuickCheck
     , Function
     , NonNegative (..)
     , Property
-    , Testable
     , applyFun
     , applyFun2
     , applyFun3
-    , checkCoverage
     , cover
     , listOf
     , shrinkMapBy
@@ -66,7 +64,6 @@ import Test.Hspec.QuickCheck.Classes
 import qualified Data.Map.Strict as OMap
 import qualified Data.Set as Set
 import qualified Data.MonoidMap.Examples.RecoveredMap as RMap
-import qualified Test.QuickCheck as QC
 
 spec :: Spec
 spec = do
@@ -106,9 +103,6 @@ specFor keyType valueType = do
             , ")"
             ]
 
-    let property :: Testable t => t -> Property
-        property = checkCoverage . QC.property
-
     describe description $ do
 
         describe "Class laws" $ do
@@ -124,117 +118,117 @@ specFor keyType valueType = do
                 ]
 
         describe "Conversion to and from lists" $ do
-            it "prop_fromList_toList" $
-                prop_fromList_toList
-                    @k @v & property
+            prop
+                "prop_fromList_toList"
+                (prop_fromList_toList @k @v)
 
         describe "Empty" $ do
-            it "prop_empty_keysSet" $
-                prop_empty_keysSet
-                    @k & property
-            it "prop_empty_lookup" $
-                prop_empty_lookup
-                    @k @v & property
-            it "prop_empty_show" $
-                prop_empty_show
-                    @k @v & property
-            it "prop_empty_toList" $
-                prop_empty_toList
-                    @k @v & property
+            prop
+                "prop_empty_keysSet"
+                (prop_empty_keysSet @k)
+            prop
+                "prop_empty_lookup"
+                (prop_empty_lookup @k @v)
+            prop
+                "prop_empty_show"
+                (prop_empty_show @k @v)
+            prop
+                "prop_empty_toList"
+                (prop_empty_toList @k @v)
 
         describe "Singleton" $ do
-            it "prop_singleton_keysSet" $
-                prop_singleton_keysSet
-                    @k @v & property
-            it "prop_singleton_lookup" $
-                prop_singleton_lookup
-                    @k @v & property
-            it "prop_singleton_show" $
-                prop_singleton_show
-                    @k @v & property
-            it "prop_singleton_toList" $
-                prop_singleton_toList
-                    @k @v & property
+            prop
+                "prop_singleton_keysSet"
+                (prop_singleton_keysSet @k @v)
+            prop
+                "prop_singleton_lookup"
+                (prop_singleton_lookup @k @v)
+            prop
+                "prop_singleton_show"
+                (prop_singleton_show @k @v)
+            prop
+                "prop_singleton_toList"
+                (prop_singleton_toList @k @v)
 
         describe "Append" $ do
-            it "prop_append_toList" $
-                prop_append_toList
-                    @k @v & property
+            prop
+                "prop_append_toList"
+                (prop_append_toList @k @v)
 
         describe "Times" $ do
-            it "prop_stimes_toList" $
-                prop_stimes_toList
-                    @k @v & property
+            prop
+                "prop_stimes_toList"
+                (prop_stimes_toList @k @v)
 
         describe "Compare" $ do
-            it "prop_compare" $
-                prop_compare
-                    @k @v & property
+            prop
+                "prop_compare"
+                (prop_compare @k @v)
 
         describe "Delete" $ do
-            it "prop_delete_lookup" $
-                prop_delete_lookup
-                    @k @v & property
-            it "prop_delete_member" $
-                prop_delete_member
-                    @k @v & property
-            it "prop_delete_toList" $
-                prop_delete_toList
-                    @k @v & property
+            prop
+                "prop_delete_lookup"
+                (prop_delete_lookup @k @v)
+            prop
+                "prop_delete_member"
+                (prop_delete_member @k @v)
+            prop
+                "prop_delete_toList"
+                (prop_delete_toList @k @v)
 
         describe "Insert" $ do
-            it "prop_insert_lookup" $
-                prop_insert_lookup
-                    @k @v & property
-            it "prop_insert_member" $
-                prop_insert_member
-                    @k @v & property
-            it "prop_insert_toList" $
-                prop_insert_toList
-                    @k @v & property
+            prop
+                "prop_insert_lookup"
+                (prop_insert_lookup @k @v)
+            prop
+                "prop_insert_member"
+                (prop_insert_member @k @v)
+            prop
+                "prop_insert_toList"
+                (prop_insert_toList @k @v)
 
         describe "Map" $ do
-            it "prop_map" $
-                prop_map
-                    @k @v @v & property
-            it "prop_map_mempty" $
-                prop_map_mempty
-                    @k @v @v & property
-            it "prop_mapWithKey" $
-                prop_mapWithKey
-                    @k @v @v & property
+            prop
+                "prop_map"
+                (prop_map @k @v @v)
+            prop
+                "prop_map_mempty"
+                (prop_map_mempty @k @v @v)
+            prop
+                "prop_mapWithKey"
+                (prop_mapWithKey @k @v @v)
 
         describe "MapAccumL" $ do
-            it "prop_mapAccumL @Int" $
-                prop_mapAccumL @Int
-                    @k @v @v & property
-            it "prop_mapAccumL @String" $
-                prop_mapAccumL @String
-                    @k @v @v & property
+            prop
+                "prop_mapAccumL @Int"
+                (prop_mapAccumL @Int @k @v @v)
+            prop
+                "prop_mapAccumL @String"
+                (prop_mapAccumL @String @k @v @v)
 
         describe "MapAccumR" $ do
-            it "prop_mapAccumR @Int" $
-                prop_mapAccumR @Int
-                    @k @v @v & property
-            it "prop_mapAccumR @String" $
-                prop_mapAccumR @String
-                    @k @v @v & property
+            prop
+                "prop_mapAccumR @Int"
+                (prop_mapAccumR @Int @k @v @v)
+            prop
+                "prop_mapAccumR @String"
+                (prop_mapAccumR @String @k @v @v)
 
         describe "MapAccumWithKeyL" $ do
-            it "prop_mapAccumLWithKey @Int" $
-                prop_mapAccumLWithKey @Int
-                    @k @v @v & property
-            it "prop_mapAccumLWithKey @String" $
-                prop_mapAccumLWithKey @String
-                    @k @v @v & property
+            prop
+                "prop_mapAccumLWithKey @Int"
+                (prop_mapAccumLWithKey @Int @k @v @v)
+            prop
+                "prop_mapAccumLWithKey @String"
+                (prop_mapAccumLWithKey @String @k @v @v)
 
         describe "MapAccumWithKeyR" $ do
-            it "prop_mapAccumRWithKey @Int" $
-                prop_mapAccumRWithKey @Int
-                    @k @v @v & property
-            it "prop_mapAccumRWithKey @String" $
-                prop_mapAccumRWithKey @String
-                    @k @v @v & property
+            prop
+                "prop_mapAccumRWithKey @Int"
+                (prop_mapAccumRWithKey @Int @k @v @v)
+            prop
+                "prop_mapAccumRWithKey @String"
+                (prop_mapAccumRWithKey @String @k @v @v)
 
 --------------------------------------------------------------------------------
 -- Conversion to and from lists

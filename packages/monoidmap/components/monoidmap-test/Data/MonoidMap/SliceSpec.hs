@@ -32,11 +32,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Arbitrary (..), Gen, Property, choose, cover, oneof, (===) )
 
@@ -51,15 +51,15 @@ spec = describe "Slicing" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    it "prop_take_toList_fromList" $
-        prop_take_toList_fromList
-            @k @v & property
-    it "prop_drop_toList_fromList" $
-        prop_drop_toList_fromList
-            @k @v & property
-    it "prop_splitAt_toList_fromList" $
-        prop_splitAt_toList_fromList
-            @k @v & property
+    prop
+        "prop_take_toList_fromList"
+        (prop_take_toList_fromList @k @v)
+    prop
+        "prop_drop_toList_fromList"
+        (prop_drop_toList_fromList @k @v)
+    prop
+        "prop_splitAt_toList_fromList"
+        (prop_splitAt_toList_fromList @k @v)
 
 data Slice k v = Slice Int (MonoidMap k v)
     deriving (Eq, Show)

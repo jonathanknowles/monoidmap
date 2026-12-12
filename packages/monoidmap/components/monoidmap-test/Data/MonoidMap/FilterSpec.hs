@@ -27,11 +27,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun, applyFun2, cover, (===) )
 
@@ -47,24 +47,24 @@ spec = describe "Filtering" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    it "prop_filter_get" $
-        prop_filter_get
-            @k @v & property
-    it "prop_filter_asList" $
-        prop_filter_asList
-            @k @v & property
-    it "prop_filterKeys_get" $
-        prop_filterKeys_get
-            @k @v & property
-    it "prop_filterKeys_asList" $
-        prop_filterKeys_asList
-            @k @v & property
-    it "prop_filterWithKey_get" $
-        prop_filterWithKey_get
-            @k @v & property
-    it "prop_filterWithKey_asList" $
-        prop_filterWithKey_asList
-            @k @v & property
+    prop
+        "prop_filter_get"
+        (prop_filter_get @k @v)
+    prop
+        "prop_filter_asList"
+        (prop_filter_asList @k @v)
+    prop
+        "prop_filterKeys_get"
+        (prop_filterKeys_get @k @v)
+    prop
+        "prop_filterKeys_asList"
+        (prop_filterKeys_asList @k @v)
+    prop
+        "prop_filterWithKey_get"
+        (prop_filterWithKey_get @k @v)
+    prop
+        "prop_filterWithKey_asList"
+        (prop_filterWithKey_asList @k @v)
 
 prop_filter_get
     :: Test k v => Fun v Bool -> k -> MonoidMap k v -> Property

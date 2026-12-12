@@ -33,13 +33,13 @@ import Data.MonoidMap.Examples.MultiMap.Instances.MultiMap3
     ( MultiMap3 )
 import Data.MonoidMap.Examples.MultiMap.Instances.MultiMap4
     ( MultiMap4 )
+import Test.Common
+    ( prop )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Arbitrary (..)
     , Property
-    , Testable
-    , checkCoverage
     , counterexample
     , cover
     , (.||.)
@@ -80,121 +80,118 @@ specFor multimapType = do
 
     let description = show (typeRep multimapType)
 
-    let property :: Testable t => t -> Property
-        property = checkCoverage . QC.property
-
     describe description $ do
 
         describe "Validity properties" $ do
 
-            it "prop_fromList_valid" $
-                prop_fromList_valid
-                    @m @k @v & property
-            it "prop_update_valid" $
-                prop_update_valid
-                    @m @k @v & property
-            it "prop_insert_valid" $
-                prop_insert_valid
-                    @m @k @v & property
-            it "prop_remove_valid" $
-                prop_remove_valid
-                    @m @k @v & property
-            it "prop_union_valid" $
-                prop_union_valid
-                    @m @k @v & property
-            it "prop_intersection_valid" $
-                prop_intersection_valid
-                    @m @k @v & property
+            prop
+                "prop_fromList_valid"
+                (prop_fromList_valid @m @k @v)
+            prop
+                "prop_update_valid"
+                (prop_update_valid @m @k @v)
+            prop
+                "prop_insert_valid"
+                (prop_insert_valid @m @k @v)
+            prop
+                "prop_remove_valid"
+                (prop_remove_valid @m @k @v)
+            prop
+                "prop_union_valid"
+                (prop_union_valid @m @k @v)
+            prop
+                "prop_intersection_valid"
+                (prop_intersection_valid @m @k @v)
 
         describe "General properties" $ do
 
-            it "prop_fromList_filter" $
-                prop_fromList_filter
-                    @m @k @v & property
-            it "prop_toList_filter" $
-                prop_toList_filter
-                    @m @k @v & property
-            it "prop_empty_fromList" $
-                prop_empty_fromList
-                    @m @k @v & property
-            it "prop_lookup_filter_fold" $
-                prop_lookup_filter_fold
-                    @m @k @v & property
-            it "prop_null_lookup" $
-                prop_null_lookup
-                    @m @k @v & property
-            it "prop_nonNull_lookup" $
-                prop_nonNull_lookup
-                    @m @k @v & property
-            it "prop_nonNullKey_lookup" $
-                prop_nonNullKey_lookup
-                    @m @k @v & property
-            it "prop_nonNullKeys_nonNullKey" $
-                prop_nonNullKeys_nonNullKey
-                    @m @k @v & property
-            it "prop_nonNullCount_nonNullKeys" $
-                prop_nonNullCount_nonNullKeys
-                    @m @k @v & property
-            it "prop_isSubmapOf_lookup" $
-                prop_isSubmapOf_lookup
-                    @m @k @v & property
-            it "prop_update_lookup" $
-                prop_update_lookup
-                    @m @k @v & property
-            it "prop_insert_lookup" $
-                prop_insert_lookup
-                    @m @k @v & property
-            it "prop_remove_lookup" $
-                prop_remove_lookup
-                    @m @k @v & property
-            it "prop_union_idempotence" $
-                prop_union_idempotence
-                    @m @k @v & property
-            it "prop_union_identity_left" $
-                prop_union_identity_left
-                    @m @k @v & property
-            it "prop_union_identity_right" $
-                prop_union_identity_right
-                    @m @k @v & property
-            it "prop_union_commutativity" $
-                prop_union_commutativity
-                    @m @k @v & property
-            it "prop_union_associativity" $
-                prop_union_associativity
-                    @m @k @v & property
-            it "prop_union_containment_left" $
-                prop_union_containment_left
-                    @m @k @v & property
-            it "prop_union_containment_right" $
-                prop_union_containment_right
-                    @m @k @v & property
-            it "prop_union_distributivity" $
-                prop_union_distributivity
-                    @m @k @v & property
-            it "prop_intersection_idempotence" $
-                prop_intersection_idempotence
-                    @m @k @v & property
-            it "prop_intersection_identity_left" $
-                prop_intersection_identity_left
-                    @m @k @v & property
-            it "prop_intersection_identity_right" $
-                prop_intersection_identity_right
-                    @m @k @v & property
-            it "prop_intersection_commutativity" $
-                prop_intersection_commutativity
-                    @m @k @v & property
-            it "prop_intersection_associativity" $
-                prop_intersection_associativity
-                    @m @k @v & property
-            it "prop_intersection_containment_left" $
-                prop_intersection_containment_left
-                    @m @k @v & property
-            it "prop_intersection_containment_right" $
-                prop_intersection_containment_right
-                    @m @k @v & property
-            it "prop_intersection_distributivity" $
-                prop_intersection_distributivity
-                    @m @k @v & property
+            prop
+                "prop_fromList_filter"
+                (prop_fromList_filter @m @k @v)
+            prop
+                "prop_toList_filter"
+                (prop_toList_filter @m @k @v)
+            prop
+                "prop_empty_fromList"
+                (prop_empty_fromList @m @k @v)
+            prop
+                "prop_lookup_filter_fold"
+                (prop_lookup_filter_fold @m @k @v)
+            prop
+                "prop_null_lookup"
+                (prop_null_lookup @m @k @v)
+            prop
+                "prop_nonNull_lookup"
+                (prop_nonNull_lookup @m @k @v)
+            prop
+                "prop_nonNullKey_lookup"
+                (prop_nonNullKey_lookup @m @k @v)
+            prop
+                "prop_nonNullKeys_nonNullKey"
+                (prop_nonNullKeys_nonNullKey @m @k @v)
+            prop
+                "prop_nonNullCount_nonNullKeys"
+                (prop_nonNullCount_nonNullKeys @m @k @v)
+            prop
+                "prop_isSubmapOf_lookup"
+                (prop_isSubmapOf_lookup @m @k @v)
+            prop
+                "prop_update_lookup"
+                (prop_update_lookup @m @k @v)
+            prop
+                "prop_insert_lookup"
+                (prop_insert_lookup @m @k @v)
+            prop
+                "prop_remove_lookup"
+                (prop_remove_lookup @m @k @v)
+            prop
+                "prop_union_idempotence"
+                (prop_union_idempotence @m @k @v)
+            prop
+                "prop_union_identity_left"
+                (prop_union_identity_left @m @k @v)
+            prop
+                "prop_union_identity_right"
+                (prop_union_identity_right @m @k @v)
+            prop
+                "prop_union_commutativity"
+                (prop_union_commutativity @m @k @v)
+            prop
+                "prop_union_associativity"
+                (prop_union_associativity @m @k @v)
+            prop
+                "prop_union_containment_left"
+                (prop_union_containment_left @m @k @v)
+            prop
+                "prop_union_containment_right"
+                (prop_union_containment_right @m @k @v)
+            prop
+                "prop_union_distributivity"
+                (prop_union_distributivity @m @k @v)
+            prop
+                "prop_intersection_idempotence"
+                (prop_intersection_idempotence @m @k @v)
+            prop
+                "prop_intersection_identity_left"
+                (prop_intersection_identity_left @m @k @v)
+            prop
+                "prop_intersection_identity_right"
+                (prop_intersection_identity_right @m @k @v)
+            prop
+                "prop_intersection_commutativity"
+                (prop_intersection_commutativity @m @k @v)
+            prop
+                "prop_intersection_associativity"
+                (prop_intersection_associativity @m @k @v)
+            prop
+                "prop_intersection_containment_left"
+                (prop_intersection_containment_left @m @k @v)
+            prop
+                "prop_intersection_containment_right"
+                (prop_intersection_containment_right @m @k @v)
+            prop
+                "prop_intersection_distributivity"
+                (prop_intersection_distributivity @m @k @v)
 
 --------------------------------------------------------------------------------
 -- Validity properties

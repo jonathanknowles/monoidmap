@@ -31,7 +31,7 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesGCDMonoid
     , testValueTypesAll
     , testValueTypesOrd
@@ -40,7 +40,7 @@ import Test.Common
     , testValueTypesReductive
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..)
     , Property
@@ -90,71 +90,71 @@ spec = describe "Comparison" $ do
 specGCDMonoid
     :: forall k v. (Test k v, GCDMonoid v) => Proxy k -> Proxy v -> Spec
 specGCDMonoid = makeSpec $ do
-    it "prop_disjoint_gcd" $
-        prop_disjoint_gcd
-            @k @v & property
-    it "prop_disjoint_intersection" $
-        prop_disjoint_intersection
-            @k @v & property
+    prop
+        "prop_disjoint_gcd"
+        (prop_disjoint_gcd @k @v)
+    prop
+        "prop_disjoint_intersection"
+        (prop_disjoint_intersection @k @v)
 
 specReductive
     :: forall k v. (Test k v, Reductive v) => Proxy k -> Proxy v -> Spec
 specReductive = makeSpec $ do
-    it "prop_isSubmapOf_minusMaybe" $
-        prop_isSubmapOf_minusMaybe
-            @k @v & property
-    it "prop_isSubmapOf_reduce" $
-        prop_isSubmapOf_reduce
-            @k @v & property
+    prop
+        "prop_isSubmapOf_minusMaybe"
+        (prop_isSubmapOf_minusMaybe @k @v)
+    prop
+        "prop_isSubmapOf_reduce"
+        (prop_isSubmapOf_reduce @k @v)
 
 specMonoidNull
     :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specMonoidNull = makeSpec $ do
-    it "prop_disjointBy_get_total" $
-        prop_disjointBy_get_total
-            @k @v & property
-    it "prop_disjointBy_get_total_failure" $
-        prop_disjointBy_get_total_failure
-            @k @v & property
-    it "prop_isSubmapOfBy_get_total" $
-        prop_isSubmapOfBy_get_total
-            @k @v & property
-    it "prop_isSubmapOfBy_get_total_failure" $
-        prop_isSubmapOfBy_get_total_failure
-            @k @v & property
+    prop
+        "prop_disjointBy_get_total"
+        (prop_disjointBy_get_total @k @v)
+    prop
+        "prop_disjointBy_get_total_failure"
+        (prop_disjointBy_get_total_failure @k @v)
+    prop
+        "prop_isSubmapOfBy_get_total"
+        (prop_isSubmapOfBy_get_total @k @v)
+    prop
+        "prop_isSubmapOfBy_get_total_failure"
+        (prop_isSubmapOfBy_get_total_failure @k @v)
 
 specOrd
     :: forall k v. (Test k v, Ord v) => Proxy k -> Proxy v -> Spec
 specOrd = makeSpec $ do
-    it "prop_compare_filterKeys" $
-        prop_compare_filterKeys
-            @k @v & property
-    it "prop_compare_get" $
-        prop_compare_get
-            @k @v & property
-    it "prop_compare_singleton" $
-        prop_compare_singleton
-            @k @v & property
-    it "prop_compare_unionWith_max" $
-        prop_compare_unionWith_max
-            @k @v & property
-    it "prop_compare_unionWith_min" $
-        prop_compare_unionWith_min
-            @k @v & property
+    prop
+        "prop_compare_filterKeys"
+        (prop_compare_filterKeys @k @v)
+    prop
+        "prop_compare_get"
+        (prop_compare_get @k @v)
+    prop
+        "prop_compare_singleton"
+        (prop_compare_singleton @k @v)
+    prop
+        "prop_compare_unionWith_max"
+        (prop_compare_unionWith_max @k @v)
+    prop
+        "prop_compare_unionWith_min"
+        (prop_compare_unionWith_min @k @v)
 
 specOrdLeftInvariant
     :: forall k v. (Test k v, Ord v) => Proxy k -> Proxy v -> Spec
 specOrdLeftInvariant = makeSpec $ do
-    it "prop_compare_append_left" $
-        prop_compare_append_left
-            @k @v & property
+    prop
+        "prop_compare_append_left"
+        (prop_compare_append_left @k @v)
 
 specOrdRightInvariant
     :: forall k v. (Test k v, Ord v) => Proxy k -> Proxy v -> Spec
 specOrdRightInvariant = makeSpec $ do
-    it "prop_compare_append_right" $
-        prop_compare_append_right
-            @k @v & property
+    prop
+        "prop_compare_append_right"
+        (prop_compare_append_right @k @v)
 
 prop_compare_append_left
     :: (Test k v, Ord v)

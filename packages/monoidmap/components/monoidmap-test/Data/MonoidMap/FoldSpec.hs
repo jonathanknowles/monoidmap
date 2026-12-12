@@ -10,8 +10,6 @@ import Prelude
 
 import Control.Monad
     ( forM_ )
-import Data.Function
-    ( (&) )
 import Data.MonoidMap
     ( MonoidMap )
 import Data.Proxy
@@ -21,11 +19,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun2, applyFun3, (===) )
 
@@ -43,39 +41,39 @@ specFor = makeSpec $ do
 
     describe "Lazy" $ do
 
-        it "prop_equivalence_foldl" $
-            prop_equivalence_foldl
-                @k @v & property
-        it "prop_equivalence_foldr" $
-            prop_equivalence_foldr
-                @k @v & property
-        it "prop_equivalence_foldlWithKey" $
-            prop_equivalence_foldlWithKey
-                @k @v & property
-        it "prop_equivalence_foldrWithKey" $
-            prop_equivalence_foldrWithKey
-                @k @v & property
-        it "prop_equivalence_foldMapWithKey" $
-            prop_equivalence_foldMapWithKey
-                @k @v & property
+        prop
+            "prop_equivalence_foldl"
+            (prop_equivalence_foldl @k @v)
+        prop
+            "prop_equivalence_foldr"
+            (prop_equivalence_foldr @k @v)
+        prop
+            "prop_equivalence_foldlWithKey"
+            (prop_equivalence_foldlWithKey @k @v)
+        prop
+            "prop_equivalence_foldrWithKey"
+            (prop_equivalence_foldrWithKey @k @v)
+        prop
+            "prop_equivalence_foldMapWithKey"
+            (prop_equivalence_foldMapWithKey @k @v)
 
     describe "Strict" $ do
 
-        it "prop_equivalence_foldl'" $
-            prop_equivalence_foldl'
-                @k @v & property
-        it "prop_equivalence_foldr'" $
-            prop_equivalence_foldr'
-                @k @v & property
-        it "prop_equivalence_foldlWithKey'" $
-            prop_equivalence_foldlWithKey'
-                @k @v & property
-        it "prop_equivalence_foldrWithKey'" $
-            prop_equivalence_foldrWithKey'
-                @k @v & property
-        it "prop_equivalence_foldMapWithKey'" $
-            prop_equivalence_foldMapWithKey'
-                @k @v & property
+        prop
+            "prop_equivalence_foldl'"
+            (prop_equivalence_foldl' @k @v)
+        prop
+            "prop_equivalence_foldr'"
+            (prop_equivalence_foldr' @k @v)
+        prop
+            "prop_equivalence_foldlWithKey'"
+            (prop_equivalence_foldlWithKey' @k @v)
+        prop
+            "prop_equivalence_foldrWithKey'"
+            (prop_equivalence_foldrWithKey' @k @v)
+        prop
+            "prop_equivalence_foldMapWithKey'"
+            (prop_equivalence_foldMapWithKey' @k @v)
 
 --------------------------------------------------------------------------------
 -- Lazy folding

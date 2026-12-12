@@ -29,11 +29,11 @@ import Test.Common
     , Test
     , TestValueType (TestValueType)
     , makeSpec
-    , property
+    , prop
     , testValueTypesAll
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Fun (..), Property, applyFun, applyFun2, cover, expectFailure, (===) )
 
@@ -51,45 +51,45 @@ spec = describe "Mapping" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    it "prop_map_asList" $
-        prop_map_asList
-            @k @v & property
-    it "prop_map_composition" $
-        prop_map_composition
-            @k @v & property
-    it "prop_map_composition_failure" $
-        prop_map_composition_failure
-            @k @v & property
-    it "prop_map_get" $
-        prop_map_get
-            @k @v & property
-    it "prop_map_get_total" $
-        prop_map_get_total
-            @k @v & property
-    it "prop_map_get_total_failure" $
-        prop_map_get_total_failure
-            @k @v & property
-    it "prop_mapKeys_asList" $
-        prop_mapKeys_asList
-            @k @v & property
-    it "prop_mapKeys_get" $
-        prop_mapKeys_get
-            @k @v & property
-    it "prop_mapKeysWith_asList" $
-        prop_mapKeysWith_asList
-            @k @v & property
-    it "prop_mapWithKey_asList" $
-        prop_mapWithKey_asList
-            @k @v & property
-    it "prop_mapWithKey_get" $
-        prop_mapWithKey_get
-            @k @v & property
-    it "prop_mapWithKey_get_total" $
-        prop_mapWithKey_get_total
-            @k @v & property
-    it "prop_mapWithKey_get_total_failure" $
-        prop_mapWithKey_get_total_failure
-            @k @v & property
+    prop
+        "prop_map_asList"
+        (prop_map_asList @k @v)
+    prop
+        "prop_map_composition"
+        (prop_map_composition @k @v)
+    prop
+        "prop_map_composition_failure"
+        (prop_map_composition_failure @k @v)
+    prop
+        "prop_map_get"
+        (prop_map_get @k @v)
+    prop
+        "prop_map_get_total"
+        (prop_map_get_total @k @v)
+    prop
+        "prop_map_get_total_failure"
+        (prop_map_get_total_failure @k @v)
+    prop
+        "prop_mapKeys_asList"
+        (prop_mapKeys_asList @k @v)
+    prop
+        "prop_mapKeys_get"
+        (prop_mapKeys_get @k @v)
+    prop
+        "prop_mapKeysWith_asList"
+        (prop_mapKeysWith_asList @k @v)
+    prop
+        "prop_mapWithKey_asList"
+        (prop_mapWithKey_asList @k @v)
+    prop
+        "prop_mapWithKey_get"
+        (prop_mapWithKey_get @k @v)
+    prop
+        "prop_mapWithKey_get_total"
+        (prop_mapWithKey_get_total @k @v)
+    prop
+        "prop_mapWithKey_get_total_failure"
+        (prop_mapWithKey_get_total_failure @k @v)
 
 --------------------------------------------------------------------------------
 -- Mapping

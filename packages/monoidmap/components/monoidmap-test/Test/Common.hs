@@ -31,6 +31,7 @@ module Test.Common
     , TestValue
     , describeAll
     , makeSpec
+    , prop
     , property
     ) where
 
@@ -66,10 +67,12 @@ import Data.Typeable
     ( Typeable, typeRep )
 import GHC.Exts
     ( IsList (..) )
+import GHC.Stack
+    ( HasCallStack )
 import Numeric.Natural
     ( Natural )
 import Test.Hspec
-    ( Spec, describe )
+    ( Spec, describe, it )
 import Test.Key
     ( Key2, Key4 )
 import Test.QuickCheck
@@ -378,6 +381,14 @@ testValueTypesLCMMonoid =
 
 makeSpec :: forall k v. Test k v => Spec -> Proxy k -> Proxy v -> Spec
 makeSpec spec _k _v = describe (show $ typeRep (Proxy @(MonoidMap k v))) spec
+
+-- | Specifies a property with the given name.
+--
+-- The 'HasCallStack' constraint lets hspec report where a property is
+-- specified if it fails.
+--
+prop :: (HasCallStack, Testable t) => String -> t -> Spec
+prop name = it name . property
 
 property :: Testable t => t -> Property
 property = checkCoverage . QC.property

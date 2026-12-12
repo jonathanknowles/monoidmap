@@ -30,6 +30,7 @@ import Test.Common
     , Test
     , TestValueType (..)
     , TestValue
+    , prop
     , property
     , testValueTypesGCDMonoid
     , testValueTypesGroup
@@ -44,7 +45,7 @@ import Test.Common
     , testValueTypesRightReductive
     )
 import Test.Hspec
-    ( Spec, describe, it )
+    ( Spec, describe )
 import Test.QuickCheck
     ( Property, cover, (===) )
 
@@ -136,7 +137,7 @@ specDistributiveGet = do
         -> TestValueType c
         -> Spec
     specFor f g (TestValueType (_ :: Proxy v)) =
-        it description $ property $ propDistributiveGet @Key @v f g
+        prop description $ propDistributiveGet @Key @v f g
       where
         description = show $ typeRep $ Proxy @(MonoidMap Key v)
 
@@ -179,7 +180,7 @@ specDistributiveGetMaybe = do
         -> TestValueType c
         -> Spec
     specFor f g (TestValueType (_ :: Proxy v)) =
-        it description $ property $ propDistributiveGetMaybe @Key @v f g
+        prop description $ propDistributiveGetMaybe @Key @v f g
       where
         description = show $ typeRep $ Proxy @(MonoidMap Key v)
 
