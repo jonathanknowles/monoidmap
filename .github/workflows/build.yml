@@ -174,6 +174,15 @@ jobs:
           # For tasty-bench, this is controlled with the `--stdev` argument.
           # A value of "Infinity" gives the least precision possible: each
           # benchmark runs as few times as possible.
+          #
+          # Note that we also specify a `--timeout` for each benchmark. Without
+          # this, tasty-bench will keep increasing the number of benchmark runs
+          # until it reaches the target precision. If the machine on which the
+          # benchmark is running is very noisy, then it could take a long time
+          # to reach this precision. With a timeout, tasty-bench stops as soon
+          # as it reaches the timeout and just reports the most precise result
+          # it has measured so far.
+          #
           stdev-by-event: >-
             {
               "pull_request":      "Infinity",
@@ -187,6 +196,7 @@ jobs:
           --builddir=${{ env.cabal-build-dir }}
           --benchmark-option=--stdev=${{
           fromJSON(env.stdev-by-event)[github.event_name] }}
+          --benchmark-option=--timeout=2s
 
       - name: Documentation (Generation)
         if: |
