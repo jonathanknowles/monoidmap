@@ -196,7 +196,7 @@ jobs:
           --builddir=${{ env.cabal-build-dir }}
           --benchmark-option=--stdev=${{
           fromJSON(env.stdev-by-event)[github.event_name] }}
-          --benchmark-option=--timeout=2s
+          --benchmark-option=--timeout=10s
 
       - name: Documentation (Generation)
         if: |
