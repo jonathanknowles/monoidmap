@@ -105,9 +105,15 @@ benchmark monoidmap-examples-benchmark
         components/monoidmap-examples-benchmark
     main-is:
         Main.hs
-    -- Report allocation and memory statistics for each benchmark:
+
+    -- Report statistics for each benchmark (-T):
+    --  - memory allocated
+    --  - memory copied during garbage collection
+    --  - memory usage at peak
+    --
     ghc-options:
         "-with-rtsopts=-T"
+
     -- Align functions to cache lines, so that results are not skewed by
     -- incidental changes in code alignment:
     ghc-options:
