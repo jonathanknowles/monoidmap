@@ -146,7 +146,7 @@ main = do
     minNatural = 1
 
     maxNatural :: Int
-    maxNatural = 2 ^ (16 :: Int)
+    maxNatural = 2 ^ (10 :: Int)
 
     elems_natural :: [(Int, Int)]
     elems_natural = zip naturals naturals
