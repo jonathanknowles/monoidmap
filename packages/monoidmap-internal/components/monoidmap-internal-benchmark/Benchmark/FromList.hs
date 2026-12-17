@@ -8,12 +8,12 @@ module Benchmark.FromList
 
 import Benchmark.Common
     ( compareImplementations )
+import Benchmark.Permutation
+    ( permutation, permute )
 import Data.Function
     ( ($) )
-import Data.Functor
-    ( (<$>) )
 import Data.List
-    ( concatMap, cycle, intercalate, sortOn, zip )
+    ( concatMap, intercalate )
 import Data.Monoid
     ( Sum (Sum) )
 import Data.Semigroup
@@ -23,7 +23,7 @@ import Data.String
 import Data.Word
     ( Word )
 import Prelude
-    ( Integral (mod), Num ((*), (+), (-)), (^) )
+    ( Num ((*), (+), (-)) )
 import Text.Show
     ( show )
 import Test.Tasty.Bench
@@ -119,12 +119,11 @@ createSumValue i = Sum (i + 1)
 --
 keyValuePairs :: (Word -> v) -> KeyOrder -> Size -> [(Word, v)]
 keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
-    zip (cycle keys) (indexToValue <$> [0 .. valueCount - 1])
+    [(indexToKey i, indexToValue i) | i <- [0 .. valueCount - 1]]
   where
-    keys = case keyOrder of
-        Scrambled -> sortOn scramble [0 .. uniqueKeys - 1]
-    scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Word))
-    knuthMultiplier = 2_654_435_761
+    indexToKey = case keyOrder of
+        Scrambled -> permute keyPermutation
+    keyPermutation = permutation uniqueKeys
     valueCount = uniqueKeys * valuesPerKey
 
 -- | A configuration of the 'fromList' benchmark.
