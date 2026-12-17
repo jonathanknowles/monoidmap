@@ -36,26 +36,35 @@ benchmark :: Benchmark
 benchmark =
     bgroup "fromList" $
     concat
-        [ -- Benchmarks are created separately for each value type (by pattern
-          -- matching on @valueType@), so that the compiler knows the concrete
-          -- value type of each benchmark, and can (in principle) specialise
-          -- every implementation to that type.
-          case valueType of
-            Lists ->
-                compareImplementations
-                    ("fromList", NonNullMap.fromList)
-                    [(description, keyValuePairs createListValue size)]
-                    FromList.implementations
-            Sums ->
-                compareImplementations
-                    ("fromList", NonNullMap.fromList)
-                    [(description, keyValuePairs createSumValue size)]
-                    FromList.implementations
+        [ createBenchmarks valueType size
         | valueType <- [Lists, Sums]
         , size <- fromListSizes
-        , let description = describeSize size <> describeValueType valueType
         ]
+
+-- | Creates benchmarks for the given value type and size.
+--
+-- Benchmarks are created separately for each value type (by pattern matching
+-- on @valueType@), so that the compiler knows the concrete value type of each
+-- benchmark, and can (in principle) specialise every implementation to that
+-- type.
+--
+createBenchmarks :: ValueType -> Size -> [Benchmark]
+createBenchmarks valueType size =
+    case valueType of
+        Lists ->
+            compareImplementations
+                ("fromList", NonNullMap.fromList)
+                [(description, keyValuePairs createListValue size)]
+                FromList.implementations
+        Sums ->
+            compareImplementations
+                ("fromList", NonNullMap.fromList)
+                [(description, keyValuePairs createSumValue size)]
+                FromList.implementations
   where
+    description :: String
+    description = describeSize size <> describeValueType valueType
+
     describeSize Size {uniqueKeys, valuesPerKey} = unwords
         [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
         , "(" <> "values per key: " <> show valuesPerKey <> ")"
