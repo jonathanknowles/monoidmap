@@ -104,7 +104,7 @@ configurations =
 
 -- | Creates a list value that is never 'mempty'.
 createListValue :: Word -> [Word]
-createListValue i = [i + 1]
+createListValue i = [i]
 
 -- | Creates a sum value that is never 'mempty'.
 createSumValue :: Word -> Sum Word
