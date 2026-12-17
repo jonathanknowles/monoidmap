@@ -45,8 +45,18 @@ benchmark =
 -- type.
 --
 createBenchmarks :: Configuration -> [Benchmark]
-createBenchmarks configuration@Configuration {valueType, keyOrder, size} =
-    case valueType of
+createBenchmarks
+    configuration@Configuration {evaluationMode, valueType, keyOrder, size} =
+    case evaluationMode of
+        Prebuilt -> createPrebuiltBenchmarks
+  where
+    -- Creates a benchmark for the public 'fromList' function and then each of
+    -- its alternative implementations in turn. Each implementation is applied
+    -- to a list that's already fully evaluated, so that the cost of producing
+    -- the list itself is excluded. Any difference between implementations can
+    -- then (in principle) be attributed to the implementations alone.
+    createPrebuiltBenchmarks :: [Benchmark]
+    createPrebuiltBenchmarks = case valueType of
         Lists ->
             compareImplementations
                 ("fromList", NonNullMap.fromList)
@@ -57,7 +67,7 @@ createBenchmarks configuration@Configuration {valueType, keyOrder, size} =
                 ("fromList", NonNullMap.fromList)
                 [(description, keyValuePairs createSumValue keyOrder size)]
                 FromList.implementations
-  where
+
     description :: String
     description = describeConfiguration configuration
 
@@ -65,8 +75,10 @@ createBenchmarks configuration@Configuration {valueType, keyOrder, size} =
 --
 configurations :: [Configuration]
 configurations =
-    [ Configuration {valueType, keyOrder, size}
-    | valueType <-
+    [ Configuration {evaluationMode, valueType, keyOrder, size}
+    | evaluationMode <-
+        [Prebuilt]
+    , valueType <-
         [Lists, Sums]
     , keyOrder <-
         [Scrambled]
@@ -118,13 +130,21 @@ keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
 -- | A configuration of the 'fromList' benchmark.
 --
 data Configuration = Configuration
-    { valueType
+    { evaluationMode
+        :: !EvaluationMode
+    , valueType
         :: !ValueType
     , keyOrder
         :: !KeyOrder
     , size
         :: !Size
     }
+
+-- | How the input for a benchmark is evaluated.
+--
+data EvaluationMode
+    = Prebuilt
+      -- ^ Built and fully evaluated before benchmarking starts.
 
 -- | The type of values in a list of key-value pairs.
 --
