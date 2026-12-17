@@ -1,3 +1,4 @@
+{- HLINT ignore createBenchmarks "Redundant flip" -}
 -- |
 -- Copyright: © 2022–2026 Jonathan Knowles
 -- License: Apache-2.0
@@ -11,7 +12,7 @@ import Benchmark.Common
 import Benchmark.Permutation
     ( permutation, permute )
 import Data.Function
-    ( ($) )
+    ( ($), (.), (&), flip )
 import Data.List
     ( concatMap, intercalate )
 import Data.Monoid
@@ -27,7 +28,7 @@ import Prelude
 import Text.Show
     ( show )
 import Test.Tasty.Bench
-    ( Benchmark, bgroup )
+    ( Benchmark, bench, bgroup, nf )
 
 import qualified Data.MonoidMap.Internal.NonNullMap as NonNullMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
@@ -49,6 +50,7 @@ createBenchmarks
     configuration@Configuration {evaluationMode, valueType, keyOrder, size} =
     case evaluationMode of
         Prebuilt -> createPrebuiltBenchmarks
+        Streamed -> createStreamedBenchmark & (: [])
   where
     -- Creates a benchmark for the public 'fromList' function and then each of
     -- its alternative implementations in turn. Each implementation is applied
@@ -68,6 +70,20 @@ createBenchmarks
                 [(description, keyValuePairs createSumValue keyOrder size)]
                 FromList.implementations
 
+    -- Creates a single benchmark that applies the public 'fromList' function
+    -- to an unevaluated list. Here, the compiler can (in principle) fuse the
+    -- code that produces the list with the code that consumes it, so that the
+    -- list never needs to be built. If a change to 'fromList' were to prevent
+    -- that fusion, this benchmark would (hopefully) reflect that.
+    createStreamedBenchmark :: Benchmark
+    createStreamedBenchmark = case valueType of
+        Lists ->
+            bench description $ flip nf size
+                (NonNullMap.fromList . keyValuePairs createListValue keyOrder)
+        Sums ->
+            bench description $ flip nf size
+                (NonNullMap.fromList . keyValuePairs createSumValue keyOrder)
+
     description :: String
     description = describeConfiguration configuration
 
@@ -77,7 +93,7 @@ configurations :: [Configuration]
 configurations =
     [ Configuration {evaluationMode, valueType, keyOrder, size}
     | evaluationMode <-
-        [Prebuilt]
+        [Prebuilt, Streamed]
     , valueType <-
         [Lists, Sums]
     , keyOrder <-
@@ -117,6 +133,10 @@ createSumValue i = Sum (i + 1)
 --  - the keys appear in the given order;
 --  - the numbers of unique keys and values per key are given by the size.
 --
+-- The @INLINE@ pragma makes this definition available at each use, so that
+-- the compiler can (in principle) fuse the list it produces with the code
+-- that consumes it.
+--
 keyValuePairs :: (Word -> v) -> KeyOrder -> Size -> [(Word, v)]
 keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
     [(indexToKey i, indexToValue i) | i <- [0 .. valueCount - 1]]
@@ -126,6 +146,7 @@ keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
         Scrambled -> permute keyPermutation
     keyPermutation = permutation uniqueKeys
     valueCount = uniqueKeys * valuesPerKey
+{-# INLINE keyValuePairs #-}
 
 -- | A configuration of the 'fromList' benchmark.
 --
@@ -145,6 +166,9 @@ data Configuration = Configuration
 data EvaluationMode
     = Prebuilt
       -- ^ Built and fully evaluated before benchmarking starts.
+    | Streamed
+      -- ^ Produced lazily during benchmarking, so that the code that produces
+      --   it can be fused with the code that consumes it.
 
 -- | The type of values in a list of key-value pairs.
 --
@@ -186,6 +210,7 @@ describeConfiguration
   where
     describeEvaluationMode = \case
         Prebuilt -> "prebuilt"
+        Streamed -> "streamed"
 
     describeValueType = \case
         Lists -> "lists"
