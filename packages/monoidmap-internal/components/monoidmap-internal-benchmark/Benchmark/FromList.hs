@@ -48,8 +48,8 @@ benchmark =
 
 fromListCases =
     [ (caseTitle size, kvs)
-    | size@Size {uniqueKeys, valuesPerKey} <- fromListSizes
-    , let kvs = keyValuePairs uniqueKeys (uniqueKeys * valuesPerKey)
+    | size <- fromListSizes
+    , let kvs = keyValuePairs size
     ]
   where
     caseTitle Size {uniqueKeys, valuesPerKey} = unwords
@@ -62,19 +62,20 @@ fromListCasesWithLists =
 fromListCasesWithSums =
     withSuffix " (sums)"  $ withValues Sum    fromListCases
 
--- A list of key-value pairs, in which the values [1 .. valueCount] are
--- spread evenly across the given number of unique keys.
+-- | A list of key-value pairs, in which the values @[1 .. valueCount]@ are
+-- spread evenly across the unique keys @[0 .. uniqueKeys - 1]@.
 --
 -- The keys repeat in a fixed order, which is a scrambled permutation of
--- [0 .. uniqueKeyCount - 1].
+-- @[0 .. uniqueKeys - 1]@.
 --
-keyValuePairs :: Int -> Int -> [(Int, Int)]
-keyValuePairs uniqueKeyCount valueCount =
+keyValuePairs :: Size -> [(Int, Int)]
+keyValuePairs Size {uniqueKeys, valuesPerKey} =
     zip (cycle scrambledKeys) [1 .. valueCount]
   where
-    scrambledKeys = sortOn scramble [0 .. uniqueKeyCount - 1]
+    scrambledKeys = sortOn scramble [0 .. uniqueKeys - 1]
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
     knuthMultiplier = 2_654_435_761
+    valueCount = uniqueKeys * valuesPerKey
 
 fromListSizes :: [Size]
 fromListSizes =
