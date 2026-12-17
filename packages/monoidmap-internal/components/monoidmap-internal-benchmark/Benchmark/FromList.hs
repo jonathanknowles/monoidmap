@@ -17,7 +17,7 @@ import Data.Int
 import Data.List
     ( concat, cycle, sortOn, unwords, zip )
 import Data.Monoid
-    ( Monoid (mconcat), Sum (Sum) )
+    ( Sum (Sum) )
 import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
@@ -35,29 +35,35 @@ import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 benchmark :: Benchmark
 benchmark =
     bgroup "fromList" $
-    mconcat
-        [ concat
-            [ compareImplementations
-                ("fromList", NonNullMap.fromList)
-                [(caseTitle size <> " (lists)", kvs)]
-                FromList.implementations
-            | size <- fromListSizes
-            , let kvs = keyValuePairs createListValue size
-            ]
-        , concat
-            [ compareImplementations
-                ("fromList", NonNullMap.fromList)
-                [(caseTitle size <> " (sums)", kvs)]
-                FromList.implementations
-            | size <- fromListSizes
-            , let kvs = keyValuePairs createSumValue size
-            ]
+    concat
+        [ -- Benchmarks are created separately for each value type (by pattern
+          -- matching on @valueType@), so that the compiler knows the concrete
+          -- value type of each benchmark, and can (in principle) specialise
+          -- every implementation to that type.
+          case valueType of
+            Lists ->
+                compareImplementations
+                    ("fromList", NonNullMap.fromList)
+                    [(description, keyValuePairs createListValue size)]
+                    FromList.implementations
+            Sums ->
+                compareImplementations
+                    ("fromList", NonNullMap.fromList)
+                    [(description, keyValuePairs createSumValue size)]
+                    FromList.implementations
+        | valueType <- [Lists, Sums]
+        , size <- fromListSizes
+        , let description = describeSize size <> describeValueType valueType
         ]
   where
-    caseTitle Size {uniqueKeys, valuesPerKey} = unwords
+    describeSize Size {uniqueKeys, valuesPerKey} = unwords
         [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
         , "(" <> "values per key: " <> show valuesPerKey <> ")"
         ]
+
+    describeValueType = \case
+        Lists -> " (lists)"
+        Sums  -> " (sums)"
 
 -- | Creates a list value that is never 'mempty'.
 createListValue :: Int -> [Int]
@@ -103,6 +109,14 @@ fromListSizes =
     , Size {uniqueKeys = 1024, valuesPerKey =  32}
     , Size {uniqueKeys = 1024, valuesPerKey =  64}
     ]
+
+-- | The type of values in a list of key-value pairs.
+--
+data ValueType
+    = Lists
+      -- ^ Values of type @[Int]@.
+    | Sums
+      -- ^ Values of type @Sum Int@.
 
 -- | The size of a list of key-value pairs.
 --
