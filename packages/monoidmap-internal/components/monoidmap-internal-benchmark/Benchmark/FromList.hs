@@ -13,7 +13,7 @@ import Data.Function
 import Data.Functor
     ( (<$>) )
 import Data.List
-    ( concatMap, cycle, sortOn, unwords, zip )
+    ( concatMap, cycle, intercalate, sortOn, zip )
 import Data.Monoid
     ( Sum (Sum) )
 import Data.Semigroup
@@ -171,14 +171,27 @@ data Size = Size
     }
 
 describeConfiguration :: Configuration -> String
-describeConfiguration Configuration {valueType, size} =
-    describeSize size <> describeValueType valueType
-  where
-    describeSize Size {uniqueKeys, valuesPerKey} = unwords
-        [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
-        , "(" <> "values per key: " <> show valuesPerKey <> ")"
+describeConfiguration
+    Configuration {evaluationMode, valueType, keyOrder, size} =
+    intercalate ", "
+        [ describeEvaluationMode evaluationMode
+        , describeValueType valueType
+        , describeKeyOrder keyOrder
+        , describeSize size
         ]
+  where
+    describeEvaluationMode = \case
+        Prebuilt -> "prebuilt"
 
     describeValueType = \case
-        Lists -> " (lists)"
-        Sums  -> " (sums)"
+        Lists -> "lists"
+        Sums  -> "sums"
+
+    describeKeyOrder = \case
+        Scrambled -> "scrambled keys"
+
+    describeSize Size {uniqueKeys, valuesPerKey} =
+        intercalate ", "
+            [ "unique keys: " <> show uniqueKeys
+            , "values per key: " <> show valuesPerKey
+            ]
