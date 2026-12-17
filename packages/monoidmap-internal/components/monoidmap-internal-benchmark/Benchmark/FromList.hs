@@ -23,7 +23,7 @@ import Data.String
 import Data.Word
     ( Word )
 import Prelude
-    ( Num ((*), (+), (-)) )
+    ( Integral (div), Num ((*), (+), (-)) )
 import Text.Show
     ( show )
 import Test.Tasty.Bench
@@ -81,7 +81,7 @@ configurations =
     , valueType <-
         [Lists, Sums]
     , keyOrder <-
-        [Scrambled]
+        [Ascending, Scrambled]
     , size <-
         [ Size {uniqueKeys = 0016, valuesPerKey = 001}
         , Size {uniqueKeys = 0016, valuesPerKey = 002}
@@ -122,6 +122,7 @@ keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
     [(indexToKey i, indexToValue i) | i <- [0 .. valueCount - 1]]
   where
     indexToKey = case keyOrder of
+        Ascending -> (`div` valuesPerKey)
         Scrambled -> permute keyPermutation
     keyPermutation = permutation uniqueKeys
     valueCount = uniqueKeys * valuesPerKey
@@ -156,7 +157,11 @@ data ValueType
 -- | The order in which keys appear in a list of key-value pairs.
 --
 data KeyOrder
-    = Scrambled
+    = Ascending
+      -- ^ Keys appear in ascending order, with all the values for each key
+      --   adjacent to one another. This order is common in practice (for
+      --   example, when a list comes from another map).
+    | Scrambled
       -- ^ Each key appears once per round, in the same scrambled order in
       --   every round.
 
@@ -187,6 +192,7 @@ describeConfiguration
         Sums  -> "sums"
 
     describeKeyOrder = \case
+        Ascending -> "ascending keys"
         Scrambled -> "scrambled keys"
 
     describeSize Size {uniqueKeys, valuesPerKey} =
