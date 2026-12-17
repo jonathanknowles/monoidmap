@@ -15,7 +15,7 @@ import Data.Functor
 import Data.Int
     ( Int )
 import Data.List
-    ( concat, cycle, sortOn, unwords, zip )
+    ( concatMap, cycle, sortOn, unwords, zip )
 import Data.Monoid
     ( Sum (Sum) )
 import Data.Semigroup
@@ -35,21 +35,17 @@ import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 benchmark :: Benchmark
 benchmark =
     bgroup "fromList" $
-    concat
-        [ createBenchmarks valueType size
-        | valueType <- [Lists, Sums]
-        , size <- fromListSizes
-        ]
+    concatMap createBenchmarks configurations
 
--- | Creates benchmarks for the given value type and size.
+-- | Creates benchmarks for the given configuration.
 --
 -- Benchmarks are created separately for each value type (by pattern matching
 -- on @valueType@), so that the compiler knows the concrete value type of each
 -- benchmark, and can (in principle) specialise every implementation to that
 -- type.
 --
-createBenchmarks :: ValueType -> Size -> [Benchmark]
-createBenchmarks valueType size =
+createBenchmarks :: Configuration -> [Benchmark]
+createBenchmarks configuration@Configuration {valueType, size} =
     case valueType of
         Lists ->
             compareImplementations
@@ -63,16 +59,18 @@ createBenchmarks valueType size =
                 FromList.implementations
   where
     description :: String
-    description = describeSize size <> describeValueType valueType
+    description = describeConfiguration configuration
 
-    describeSize Size {uniqueKeys, valuesPerKey} = unwords
-        [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
-        , "(" <> "values per key: " <> show valuesPerKey <> ")"
-        ]
-
-    describeValueType = \case
-        Lists -> " (lists)"
-        Sums  -> " (sums)"
+-- | All configurations of the 'fromList' benchmark.
+--
+configurations :: [Configuration]
+configurations =
+    [ Configuration {valueType, size}
+    | valueType <-
+        [Lists, Sums]
+    , size <-
+        fromListSizes
+    ]
 
 -- | Creates a list value that is never 'mempty'.
 createListValue :: Int -> [Int]
@@ -119,6 +117,15 @@ fromListSizes =
     , Size {uniqueKeys = 1024, valuesPerKey =  64}
     ]
 
+-- | A configuration of the 'fromList' benchmark.
+--
+data Configuration = Configuration
+    { valueType
+        :: !ValueType
+    , size
+        :: !Size
+    }
+
 -- | The type of values in a list of key-value pairs.
 --
 data ValueType
@@ -135,3 +142,16 @@ data Size = Size
     , valuesPerKey
         :: !Int
     }
+
+describeConfiguration :: Configuration -> String
+describeConfiguration Configuration {valueType, size} =
+    describeSize size <> describeValueType valueType
+  where
+    describeSize Size {uniqueKeys, valuesPerKey} = unwords
+        [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
+        , "(" <> "values per key: " <> show valuesPerKey <> ")"
+        ]
+
+    describeValueType = \case
+        Lists -> " (lists)"
+        Sums  -> " (sums)"
