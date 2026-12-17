@@ -45,17 +45,17 @@ benchmark =
 -- type.
 --
 createBenchmarks :: Configuration -> [Benchmark]
-createBenchmarks configuration@Configuration {valueType, size} =
+createBenchmarks configuration@Configuration {valueType, keyOrder, size} =
     case valueType of
         Lists ->
             compareImplementations
                 ("fromList", NonNullMap.fromList)
-                [(description, keyValuePairs createListValue size)]
+                [(description, keyValuePairs createListValue keyOrder size)]
                 FromList.implementations
         Sums ->
             compareImplementations
                 ("fromList", NonNullMap.fromList)
-                [(description, keyValuePairs createSumValue size)]
+                [(description, keyValuePairs createSumValue keyOrder size)]
                 FromList.implementations
   where
     description :: String
@@ -65,9 +65,11 @@ createBenchmarks configuration@Configuration {valueType, size} =
 --
 configurations :: [Configuration]
 configurations =
-    [ Configuration {valueType, size}
+    [ Configuration {valueType, keyOrder, size}
     | valueType <-
         [Lists, Sums]
+    , keyOrder <-
+        [Scrambled]
     , size <-
         [ Size {uniqueKeys = 0016, valuesPerKey = 001}
         , Size {uniqueKeys = 0016, valuesPerKey = 002}
@@ -100,15 +102,15 @@ createSumValue i = Sum (i + 1)
 --
 --  - the value of each pair is computed by applying the given function to
 --    the index of that pair;
---  - the keys repeat in a fixed order, which is a scrambled permutation of
---    @[0 .. uniqueKeys - 1]@;
+--  - the keys appear in the given order;
 --  - the numbers of unique keys and values per key are given by the size.
 --
-keyValuePairs :: (Int -> v) -> Size -> [(Int, v)]
-keyValuePairs indexToValue Size {uniqueKeys, valuesPerKey} =
-    zip (cycle scrambledKeys) (indexToValue <$> [0 .. valueCount - 1])
+keyValuePairs :: (Int -> v) -> KeyOrder -> Size -> [(Int, v)]
+keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
+    zip (cycle keys) (indexToValue <$> [0 .. valueCount - 1])
   where
-    scrambledKeys = sortOn scramble [0 .. uniqueKeys - 1]
+    keys = case keyOrder of
+        Scrambled -> sortOn scramble [0 .. uniqueKeys - 1]
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
     knuthMultiplier = 2_654_435_761
     valueCount = uniqueKeys * valuesPerKey
@@ -118,6 +120,8 @@ keyValuePairs indexToValue Size {uniqueKeys, valuesPerKey} =
 data Configuration = Configuration
     { valueType
         :: !ValueType
+    , keyOrder
+        :: !KeyOrder
     , size
         :: !Size
     }
@@ -129,6 +133,13 @@ data ValueType
       -- ^ Values of type @[Int]@.
     | Sums
       -- ^ Values of type @Sum Int@.
+
+-- | The order in which keys appear in a list of key-value pairs.
+--
+data KeyOrder
+    = Scrambled
+      -- ^ Each key appears once per round, in the same scrambled order in
+      --   every round.
 
 -- | The size of a list of key-value pairs.
 --
