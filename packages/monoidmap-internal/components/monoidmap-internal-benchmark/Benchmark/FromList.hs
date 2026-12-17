@@ -11,7 +11,7 @@ import Benchmark.Common
 import Data.Function
     ( ($) )
 import Data.Functor
-    ( fmap, (<$>) )
+    ( (<$>) )
 import Data.Int
     ( Int )
 import Data.List
@@ -23,7 +23,7 @@ import Data.Semigroup
 import Data.String
     ( String )
 import Prelude
-    ( Integral (mod), Num ((*), (-)), (^) )
+    ( Integral (mod), Num ((*), (+), (-)), (^) )
 import Text.Show
     ( show )
 import Test.Tasty.Bench
@@ -46,10 +46,11 @@ benchmark =
             FromList.implementations
         ]
 
-fromListCases =
+fromListCases :: (Int -> v) -> [(String, [(Int, v)])]
+fromListCases indexToValue =
     [ (caseTitle size, kvs)
     | size <- fromListSizes
-    , let kvs = keyValuePairs size
+    , let kvs = keyValuePairs indexToValue size
     ]
   where
     caseTitle Size {uniqueKeys, valuesPerKey} = unwords
@@ -58,19 +59,21 @@ fromListCases =
         ]
 
 fromListCasesWithLists =
-    withSuffix " (lists)" $ withValues (: []) fromListCases
+    withSuffix " (lists)" $ fromListCases (\i -> [i + 1])
 fromListCasesWithSums =
-    withSuffix " (sums)"  $ withValues Sum    fromListCases
+    withSuffix " (sums)"  $ fromListCases (\i -> Sum (i + 1))
 
--- | A list of key-value pairs, in which the values @[1 .. valueCount]@ are
--- spread evenly across the unique keys @[0 .. uniqueKeys - 1]@.
+-- | Generates a list of key-value pairs, in which:
 --
--- The keys repeat in a fixed order, which is a scrambled permutation of
--- @[0 .. uniqueKeys - 1]@.
+--  - the value of each pair is computed by applying the given function to
+--    the index of that pair;
+--  - the keys repeat in a fixed order, which is a scrambled permutation of
+--    @[0 .. uniqueKeys - 1]@;
+--  - the numbers of unique keys and values per key are given by the size.
 --
-keyValuePairs :: Size -> [(Int, Int)]
-keyValuePairs Size {uniqueKeys, valuesPerKey} =
-    zip (cycle scrambledKeys) [1 .. valueCount]
+keyValuePairs :: (Int -> v) -> Size -> [(Int, v)]
+keyValuePairs indexToValue Size {uniqueKeys, valuesPerKey} =
+    zip (cycle scrambledKeys) (indexToValue <$> [0 .. valueCount - 1])
   where
     scrambledKeys = sortOn scramble [0 .. uniqueKeys - 1]
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
@@ -96,11 +99,6 @@ fromListSizes =
     , Size {uniqueKeys = 1024, valuesPerKey =  32}
     , Size {uniqueKeys = 1024, valuesPerKey =  64}
     ]
-
--- Applies the given function to every value of every case.
---
-withValues :: (v1 -> v2) -> [(String, [(k, v1)])] -> [(String, [(k, v2)])]
-withValues f cases = [(label, fmap f <$> kvs) | (label, kvs) <- cases]
 
 -- | The size of a list of key-value pairs.
 --
