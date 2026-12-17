@@ -69,7 +69,23 @@ configurations =
     | valueType <-
         [Lists, Sums]
     , size <-
-        fromListSizes
+        [ Size {uniqueKeys = 0016, valuesPerKey = 001}
+        , Size {uniqueKeys = 0016, valuesPerKey = 002}
+        , Size {uniqueKeys = 0016, valuesPerKey = 004}
+        , Size {uniqueKeys = 0016, valuesPerKey = 008}
+        , Size {uniqueKeys = 0016, valuesPerKey = 016}
+        , Size {uniqueKeys = 0016, valuesPerKey = 032}
+        , Size {uniqueKeys = 0016, valuesPerKey = 064}
+        , Size {uniqueKeys = 0016, valuesPerKey = 128}
+        , Size {uniqueKeys = 0016, valuesPerKey = 256}
+        , Size {uniqueKeys = 1024, valuesPerKey = 001}
+        , Size {uniqueKeys = 1024, valuesPerKey = 002}
+        , Size {uniqueKeys = 1024, valuesPerKey = 004}
+        , Size {uniqueKeys = 1024, valuesPerKey = 008}
+        , Size {uniqueKeys = 1024, valuesPerKey = 016}
+        , Size {uniqueKeys = 1024, valuesPerKey = 032}
+        , Size {uniqueKeys = 1024, valuesPerKey = 064}
+        ]
     ]
 
 -- | Creates a list value that is never 'mempty'.
@@ -96,26 +112,6 @@ keyValuePairs indexToValue Size {uniqueKeys, valuesPerKey} =
     scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
     knuthMultiplier = 2_654_435_761
     valueCount = uniqueKeys * valuesPerKey
-
-fromListSizes :: [Size]
-fromListSizes =
-    [ Size {uniqueKeys =   16, valuesPerKey =   1}
-    , Size {uniqueKeys =   16, valuesPerKey =   2}
-    , Size {uniqueKeys =   16, valuesPerKey =   4}
-    , Size {uniqueKeys =   16, valuesPerKey =   8}
-    , Size {uniqueKeys =   16, valuesPerKey =  16}
-    , Size {uniqueKeys =   16, valuesPerKey =  32}
-    , Size {uniqueKeys =   16, valuesPerKey =  64}
-    , Size {uniqueKeys =   16, valuesPerKey = 128}
-    , Size {uniqueKeys =   16, valuesPerKey = 256}
-    , Size {uniqueKeys = 1024, valuesPerKey =   1}
-    , Size {uniqueKeys = 1024, valuesPerKey =   2}
-    , Size {uniqueKeys = 1024, valuesPerKey =   4}
-    , Size {uniqueKeys = 1024, valuesPerKey =   8}
-    , Size {uniqueKeys = 1024, valuesPerKey =  16}
-    , Size {uniqueKeys = 1024, valuesPerKey =  32}
-    , Size {uniqueKeys = 1024, valuesPerKey =  64}
-    ]
 
 -- | A configuration of the 'fromList' benchmark.
 --
