@@ -12,8 +12,6 @@ import Data.Function
     ( ($) )
 import Data.Functor
     ( (<$>) )
-import Data.Int
-    ( Int )
 import Data.List
     ( concatMap, cycle, sortOn, unwords, zip )
 import Data.Monoid
@@ -22,6 +20,8 @@ import Data.Semigroup
     ( Semigroup ((<>)) )
 import Data.String
     ( String )
+import Data.Word
+    ( Word )
 import Prelude
     ( Integral (mod), Num ((*), (+), (-)), (^) )
 import Text.Show
@@ -103,11 +103,11 @@ configurations =
     ]
 
 -- | Creates a list value that is never 'mempty'.
-createListValue :: Int -> [Int]
+createListValue :: Word -> [Word]
 createListValue i = [i + 1]
 
--- | Creates a sum value that is never 'mempty', given a non-negative index.
-createSumValue :: Int -> Sum Int
+-- | Creates a sum value that is never 'mempty'.
+createSumValue :: Word -> Sum Word
 createSumValue i = Sum (i + 1)
 
 -- | Generates a list of key-value pairs, in which:
@@ -117,13 +117,13 @@ createSumValue i = Sum (i + 1)
 --  - the keys appear in the given order;
 --  - the numbers of unique keys and values per key are given by the size.
 --
-keyValuePairs :: (Int -> v) -> KeyOrder -> Size -> [(Int, v)]
+keyValuePairs :: (Word -> v) -> KeyOrder -> Size -> [(Word, v)]
 keyValuePairs indexToValue keyOrder Size {uniqueKeys, valuesPerKey} =
     zip (cycle keys) (indexToValue <$> [0 .. valueCount - 1])
   where
     keys = case keyOrder of
         Scrambled -> sortOn scramble [0 .. uniqueKeys - 1]
-    scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Int))
+    scramble key = (key * knuthMultiplier) `mod` (2 ^ (32 :: Word))
     knuthMultiplier = 2_654_435_761
     valueCount = uniqueKeys * valuesPerKey
 
@@ -150,9 +150,9 @@ data EvaluationMode
 --
 data ValueType
     = Lists
-      -- ^ Values of type @[Int]@.
+      -- ^ Values of type @[Word]@.
     | Sums
-      -- ^ Values of type @Sum Int@.
+      -- ^ Values of type @Sum Word@.
 
 -- | The order in which keys appear in a list of key-value pairs.
 --
@@ -165,9 +165,9 @@ data KeyOrder
 --
 data Size = Size
     { uniqueKeys
-        :: !Int
+        :: !Word
     , valuesPerKey
-        :: !Int
+        :: !Word
     }
 
 describeConfiguration :: Configuration -> String
