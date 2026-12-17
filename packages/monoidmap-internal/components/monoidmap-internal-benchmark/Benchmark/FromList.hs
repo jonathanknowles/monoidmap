@@ -7,7 +7,7 @@ module Benchmark.FromList
     where
 
 import Benchmark.Common
-    ( compareImplementations, withSuffix )
+    ( compareImplementations )
 import Data.Function
     ( ($) )
 import Data.Functor
@@ -15,7 +15,7 @@ import Data.Functor
 import Data.Int
     ( Int )
 import Data.List
-    ( cycle, sortOn, unwords, zip )
+    ( concat, cycle, sortOn, unwords, zip )
 import Data.Monoid
     ( Monoid (mconcat), Sum (Sum) )
 import Data.Semigroup
@@ -36,32 +36,28 @@ benchmark :: Benchmark
 benchmark =
     bgroup "fromList" $
     mconcat
-        [ compareImplementations
-            ("fromList", NonNullMap.fromList)
-            fromListCasesWithLists
-            FromList.implementations
-        , compareImplementations
-            ("fromList", NonNullMap.fromList)
-            fromListCasesWithSums
-            FromList.implementations
+        [ concat
+            [ compareImplementations
+                ("fromList", NonNullMap.fromList)
+                [(caseTitle size <> " (lists)", kvs)]
+                FromList.implementations
+            | size <- fromListSizes
+            , let kvs = keyValuePairs createListValue size
+            ]
+        , concat
+            [ compareImplementations
+                ("fromList", NonNullMap.fromList)
+                [(caseTitle size <> " (sums)", kvs)]
+                FromList.implementations
+            | size <- fromListSizes
+            , let kvs = keyValuePairs createSumValue size
+            ]
         ]
-
-fromListCases :: (Int -> v) -> [(String, [(Int, v)])]
-fromListCases indexToValue =
-    [ (caseTitle size, kvs)
-    | size <- fromListSizes
-    , let kvs = keyValuePairs indexToValue size
-    ]
   where
     caseTitle Size {uniqueKeys, valuesPerKey} = unwords
         [ "(" <>           "keys: " <> show uniqueKeys   <> ")"
         , "(" <> "values per key: " <> show valuesPerKey <> ")"
         ]
-
-fromListCasesWithLists =
-    withSuffix " (lists)" $ fromListCases createListValue
-fromListCasesWithSums =
-    withSuffix " (sums)"  $ fromListCases createSumValue
 
 -- | Creates a list value that is never 'mempty'.
 createListValue :: Int -> [Int]
