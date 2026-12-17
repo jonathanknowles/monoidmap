@@ -59,9 +59,17 @@ fromListCases indexToValue =
         ]
 
 fromListCasesWithLists =
-    withSuffix " (lists)" $ fromListCases (\i -> [i + 1])
+    withSuffix " (lists)" $ fromListCases createListValue
 fromListCasesWithSums =
-    withSuffix " (sums)"  $ fromListCases (\i -> Sum (i + 1))
+    withSuffix " (sums)"  $ fromListCases createSumValue
+
+-- | Creates a list value that is never 'mempty'.
+createListValue :: Int -> [Int]
+createListValue i = [i + 1]
+
+-- | Creates a sum value that is never 'mempty', given a non-negative index.
+createSumValue :: Int -> Sum Int
+createSumValue i = Sum (i + 1)
 
 -- | Generates a list of key-value pairs, in which:
 --
