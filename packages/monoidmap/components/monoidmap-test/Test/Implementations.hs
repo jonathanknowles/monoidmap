@@ -20,6 +20,7 @@ module Test.Implementations
     , fromMap
     , fromMapWith
     , get
+    , mapWithKey
     ) where
 
 import Prelude
@@ -45,6 +46,7 @@ import qualified Data.MonoidMap.Internal.NonNullMap.FromList as FromList
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMap as FromMap
 import qualified Data.MonoidMap.Internal.NonNullMap.FromMapWith as FromMapWith
 import qualified Data.MonoidMap.Internal.NonNullMap.Get as Get
+import qualified Data.MonoidMap.Internal.NonNullMap.MapWithKey as MapWithKey
 
 --------------------------------------------------------------------------------
 -- Implementations
@@ -100,6 +102,16 @@ get =
     : (second convert <$> Get.implementations)
   where
     convert f a m = f a (toNonNullMap m)
+
+mapWithKey
+    :: Test k v => [(String, (k -> v -> v) -> MonoidMap k v -> MonoidMap k v)]
+mapWithKey =
+    ( "MonoidMap.mapWithKey"
+    , (MonoidMap.mapWithKey)
+    )
+    : (second convert <$> MapWithKey.implementations)
+  where
+    convert f a m = fromNonNullMap (f a (toNonNullMap m))
 
 --------------------------------------------------------------------------------
 -- Conversions
