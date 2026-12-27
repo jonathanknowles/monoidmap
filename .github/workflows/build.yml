@@ -10,8 +10,8 @@ on:
     branches:
       - main
   schedule:
-    # Run once per day (at UTC 18:00) to maintain cache:
-    - cron: 0 18 * * *
+    # Run once per day (at UTC 16:55) to maintain cache:
+    - cron: 55 16 * * *
 jobs:
 
   # Decides whether the build is needed.
