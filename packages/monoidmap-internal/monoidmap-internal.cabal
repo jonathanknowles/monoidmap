@@ -112,6 +112,7 @@ benchmark monoidmap-internal-benchmark
         Benchmark.FromMap
         Benchmark.FromMapWith
         Benchmark.Get
+        Benchmark.MapWithKey
         Benchmark.Permutation
 
     -- Use `Benchmark` (rather than `Main`) as the name of the main module, so
