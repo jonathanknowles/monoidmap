@@ -38,8 +38,6 @@ module Data.MonoidMap.Internal.NonNullMap
 import Prelude hiding
     ( null )
 
-import Data.Functor.Identity
-    ( Identity (..) )
 import Data.Map.Strict
     ( Map )
 import Data.Monoid.Null
@@ -56,11 +54,10 @@ import Data.MonoidMap.Internal.NonNullMap.FromMapWith
     ( fromMapWith_mapMaybe )
 import Data.MonoidMap.Internal.NonNullMap.Get
     ( get_lookup )
+import Data.MonoidMap.Internal.NonNullMap.MapWithKey
+    ( mapWithKey_traverseMaybeWithKey )
 import Data.MonoidMap.Internal.NonNullMap.Unsafe
     ( NonNullMap (..), toMap )
-
-import qualified Data.Map.Strict as Map
-import qualified Data.MonoidMap.Internal.NonNull as NonNull
 
 --------------------------------------------------------------------------------
 -- Construction
@@ -142,13 +139,14 @@ adjust = adjust_alter
 
 -- | Applies a key-dependent function to all non-'null' values.
 --
+-- This function selects which of the implementations in
+-- "Data.MonoidMap.Internal.NonNullMap.MapWithKey" is used by the public
+-- @mapWithKey@ function of the @monoidmap@ package.
+--
 mapWithKey
     :: MonoidNull v2
     => (k -> v1 -> v2)
     -> NonNullMap k v1
     -> NonNullMap k v2
-mapWithKey f (NonNullMap m) =
-    NonNullMap . runIdentity $
-    Map.traverseMaybeWithKey
-        (\k v -> Identity $ NonNull.nonNull $ NonNull.apply (f k) v) m
+mapWithKey = mapWithKey_traverseMaybeWithKey
 {-# INLINE mapWithKey #-}
