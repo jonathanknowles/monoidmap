@@ -29,12 +29,17 @@ module Data.MonoidMap.Internal.NonNullMap
 
     -- * Modification
     , adjust
+
+    -- * Mapping
+    , mapWithKey
     )
     where
 
 import Prelude hiding
     ( null )
 
+import Data.Functor.Identity
+    ( Identity (..) )
 import Data.Map.Strict
     ( Map )
 import Data.Monoid.Null
@@ -53,6 +58,9 @@ import Data.MonoidMap.Internal.NonNullMap.Get
     ( get_lookup )
 import Data.MonoidMap.Internal.NonNullMap.Unsafe
     ( NonNullMap (..), toMap )
+
+import qualified Data.Map.Strict as Map
+import qualified Data.MonoidMap.Internal.NonNull as NonNull
 
 --------------------------------------------------------------------------------
 -- Construction
@@ -127,3 +135,20 @@ adjust
     -> NonNullMap k v
 adjust = adjust_alter
 {-# INLINE adjust #-}
+
+--------------------------------------------------------------------------------
+-- Mapping
+--------------------------------------------------------------------------------
+
+-- | Applies a key-dependent function to all non-'null' values.
+--
+mapWithKey
+    :: MonoidNull v2
+    => (k -> v1 -> v2)
+    -> NonNullMap k v1
+    -> NonNullMap k v2
+mapWithKey f (NonNullMap m) =
+    NonNullMap . runIdentity $
+    Map.traverseMaybeWithKey
+        (\k v -> Identity $ NonNull.nonNull $ NonNull.apply (f k) v) m
+{-# INLINE mapWithKey #-}
