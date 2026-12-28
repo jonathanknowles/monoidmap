@@ -93,6 +93,11 @@ jobs:
     env:
       cabal-build-dir: dist-newstyle
     strategy:
+      # For the scheduled nightly build, we want each individual matrix job
+      # to pass or fail independently; we don't want the failure of one job
+      # to cause the automatic cancellation of all others. Therefore, we
+      # disable the "fail-fast" setting in this case:
+      fail-fast: ${{ github.event_name != 'schedule' }}
       matrix:
         os:
           - macos-latest
