@@ -193,7 +193,7 @@ jobs:
               "pull_request":      "Infinity",
               "push":              "Infinity",
               "workflow_dispatch": "Infinity",
-              "schedule":          "2"
+              "schedule":          "5"
             }
         run: >
           cabal bench all
