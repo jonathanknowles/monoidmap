@@ -26,6 +26,7 @@ import qualified Benchmark.FromList as FromList
 import qualified Benchmark.FromMap as FromMap
 import qualified Benchmark.FromMapWith as FromMapWith
 import qualified Benchmark.Get as Get
+import qualified Benchmark.Permutation as Permutation
 
 main :: IO ()
 main = defaultMain
@@ -34,4 +35,5 @@ main = defaultMain
     , FromMap.benchmark
     , FromMapWith.benchmark
     , Get.benchmark
+    , Permutation.spec
     ]
