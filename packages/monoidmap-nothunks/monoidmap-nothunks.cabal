@@ -7,7 +7,7 @@ license:        Apache-2.0
 license-file:   LICENSE
 author:         Jonathan Knowles
 maintainer:     mail@jonathanknowles.net
-copyright:      2023–2026 Jonathan Knowles
+copyright:      2023–2027 Jonathan Knowles
 category:       Data Structures
 synopsis:       Thunk detection support for monoidmap.
 description:    Thunk detection support for the monoidmap package, compatible with the nothunks package.

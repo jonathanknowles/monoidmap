@@ -2,7 +2,7 @@
 {- HLINT ignore "Use camelCase" -}
 
 -- |
--- Copyright: © 2022–2026 Jonathan Knowles
+-- Copyright: © 2022–2027 Jonathan Knowles
 -- License: Apache-2.0
 --
 -- Periodic sequences of deterministic permutations, with @O(1)@ random access.

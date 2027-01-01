@@ -2,7 +2,7 @@
 {-# OPTIONS_GHC -Wno-deferred-type-errors #-}
 
 -- |
--- Copyright: © 2022–2026 Jonathan Knowles
+-- Copyright: © 2022–2027 Jonathan Knowles
 -- License: Apache-2.0
 --
 -- Tests for coercions of 'MonoidMap' values.
