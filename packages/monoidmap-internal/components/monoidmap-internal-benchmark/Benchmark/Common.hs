@@ -1,5 +1,5 @@
 -- |
--- Copyright: © 2022–2026 Jonathan Knowles
+-- Copyright: © 2022–2027 Jonathan Knowles
 -- License: Apache-2.0
 --
 -- Definitions shared by the benchmarks of more than one function.

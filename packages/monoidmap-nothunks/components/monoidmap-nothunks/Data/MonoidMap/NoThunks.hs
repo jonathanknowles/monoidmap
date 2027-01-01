@@ -1,7 +1,7 @@
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 -- |
--- Copyright: © 2023–2026 Jonathan Knowles
+-- Copyright: © 2023–2027 Jonathan Knowles
 -- License: Apache-2.0
 --
 module Data.MonoidMap.NoThunks

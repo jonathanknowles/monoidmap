@@ -2,7 +2,7 @@
 {- HLINT ignore "Use camelCase" -}
 
 -- |
--- Copyright: © 2022–2026 Jonathan Knowles
+-- Copyright: © 2022–2027 Jonathan Knowles
 -- License: Apache-2.0
 --
 -- Provides alternative implementations of @fromMapWith@, which constructs a

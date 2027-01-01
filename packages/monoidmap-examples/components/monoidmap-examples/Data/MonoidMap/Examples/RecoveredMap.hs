@@ -2,7 +2,7 @@
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 
 -- |
--- Copyright: © 2022–2026 Jonathan Knowles
+-- Copyright: © 2022–2027 Jonathan Knowles
 -- License: Apache-2.0
 --
 -- An ordinary left-biased map similar to 'Data.Map.Strict.Map', implemented in
