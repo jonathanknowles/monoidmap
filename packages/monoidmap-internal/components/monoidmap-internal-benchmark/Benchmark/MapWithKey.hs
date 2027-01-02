@@ -20,8 +20,6 @@ import Data.Monoid
     ( Monoid (mempty), Sum (Sum) )
 import Data.MonoidMap.Internal.NonNullMap
     ( NonNullMap )
-import Data.Tuple
-    ( uncurry )
 import Prelude
     ( even, odd, (^) )
 import Test.Tasty.Bench
@@ -33,22 +31,23 @@ import qualified Data.MonoidMap.Internal.NonNullMap.MapWithKey as MapWithKey
 
 benchmark :: Benchmark
 benchmark =
-    bgroup "mapWithKey" $
-    compareImplementationsWith uncurry
-        ("mapWithKey", NonNullMap.mapWithKey)
-        mapWithKeyCases
-        MapWithKey.implementations
+    bgroup "mapWithKey" $ do
+        (label, condition) <- mapWithKeyCases
+        compareImplementationsWith (\f -> f (nullifyIf condition))
+            ("mapWithKey", NonNullMap.mapWithKey)
+            [(label, inputMap)]
+            MapWithKey.implementations
 
 -- Each case starts with the same map, but nullifies values for a different set
 -- of keys.
 --
 mapWithKeyCases =
-    [ ("no nulls",           (nullifyIf (const False)  , inputMap))
-    , ("one null (min key)", (nullifyIf (== minNatural), inputMap))
-    , ("one null (max key)", (nullifyIf (== maxNatural), inputMap))
-    , ("even nulls",         (nullifyIf even           , inputMap))
-    , ("odd nulls",          (nullifyIf odd            , inputMap))
-    , ("all nulls",          (nullifyIf (const True)   , inputMap))
+    [ ("no nulls",           const False)
+    , ("one null (min key)", (== minNatural))
+    , ("one null (max key)", (== maxNatural))
+    , ("even nulls",         even)
+    , ("odd nulls",          odd)
+    , ("all nulls",          const True)
     ]
 
 minNatural :: Int
