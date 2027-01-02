@@ -1690,10 +1690,7 @@ mapWithKey
     => (k -> v1 -> v2)
     -> MonoidMap k v1
     -> MonoidMap k v2
-mapWithKey f (MonoidMap m) =
-    MonoidMap . runIdentity $
-    Map.traverseMaybeWithKey
-        (\k v -> Identity $ NonNull.nonNull $ NonNull.apply (f k) v) m
+mapWithKey f = fromNonNullMap . NonNullMap.mapWithKey f . toNonNullMap
 {-# INLINE mapWithKey #-}
 
 --------------------------------------------------------------------------------

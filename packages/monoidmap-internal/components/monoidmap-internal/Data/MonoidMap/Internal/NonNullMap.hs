@@ -29,6 +29,9 @@ module Data.MonoidMap.Internal.NonNullMap
 
     -- * Modification
     , adjust
+
+    -- * Mapping
+    , mapWithKey
     )
     where
 
@@ -51,6 +54,8 @@ import Data.MonoidMap.Internal.NonNullMap.FromMapWith
     ( fromMapWith_mapMaybe )
 import Data.MonoidMap.Internal.NonNullMap.Get
     ( get_lookup )
+import Data.MonoidMap.Internal.NonNullMap.MapWithKey
+    ( mapWithKey_traverseMaybeWithKey )
 import Data.MonoidMap.Internal.NonNullMap.Unsafe
     ( NonNullMap (..), toMap )
 
@@ -127,3 +132,21 @@ adjust
     -> NonNullMap k v
 adjust = adjust_alter
 {-# INLINE adjust #-}
+
+--------------------------------------------------------------------------------
+-- Mapping
+--------------------------------------------------------------------------------
+
+-- | Applies a key-dependent function to all non-'null' values.
+--
+-- This function selects which of the implementations in
+-- "Data.MonoidMap.Internal.NonNullMap.MapWithKey" is used by the public
+-- @mapWithKey@ function of the @monoidmap@ package.
+--
+mapWithKey
+    :: MonoidNull v2
+    => (k -> v1 -> v2)
+    -> NonNullMap k v1
+    -> NonNullMap k v2
+mapWithKey = mapWithKey_traverseMaybeWithKey
+{-# INLINE mapWithKey #-}
