@@ -55,63 +55,64 @@ import qualified Data.MonoidMap.Internal.NonNullMap.MapWithKey as MapWithKey
 adjust
     :: Test k v
     => [(String, (v -> v) -> k -> MonoidMap k v -> MonoidMap k v)]
-adjust =
-    ( "MonoidMap.adjust"
-    , (MonoidMap.adjust)
-    )
-    : (second convert <$> Adjust.implementations)
-  where
-    convert f a b m = fromNonNullMap (f a b (toNonNullMap m))
+adjust = implementationsFor
+    "MonoidMap.adjust"
+    (MonoidMap.adjust)
+    (Adjust.implementations)
+    (\f a b m -> fromNonNullMap (f a b (toNonNullMap m)))
 
 fromList
     :: Test k v => [(String, [(k, v)] -> MonoidMap k v)]
-fromList =
-    ( "MonoidMap.fromList"
-    , (MonoidMap.fromList)
-    )
-    : (second convert <$> FromList.implementations)
-  where
-    convert f a = fromNonNullMap (f a)
+fromList = implementationsFor
+    "MonoidMap.fromList"
+    (MonoidMap.fromList)
+    (FromList.implementations)
+    (\f a -> fromNonNullMap (f a))
 
 fromMap
     :: Test k v => [(String, Map k v -> MonoidMap k v)]
-fromMap =
-    ( "MonoidMap.fromMap"
-    , (MonoidMap.fromMap)
-    )
-    : (second convert <$> FromMap.implementations)
-  where
-    convert f a = fromNonNullMap (f a)
+fromMap = implementationsFor
+    "MonoidMap.fromMap"
+    (MonoidMap.fromMap)
+    (FromMap.implementations)
+    (\f a -> fromNonNullMap (f a))
 
 fromMapWith
     :: Test k v => [(String, (v -> v) -> Map k v -> MonoidMap k v)]
-fromMapWith =
-    ( "MonoidMap.fromMapWith"
-    , (MonoidMap.fromMapWith)
-    )
-    : (second convert <$> FromMapWith.implementations)
-  where
-    convert f a b = fromNonNullMap (f a b)
+fromMapWith = implementationsFor
+    "MonoidMap.fromMapWith"
+    (MonoidMap.fromMapWith)
+    (FromMapWith.implementations)
+    (\f a b -> fromNonNullMap (f a b))
 
 get
     :: Test k v => [(String, k -> MonoidMap k v -> v)]
-get =
-    ( "MonoidMap.get"
-    , (MonoidMap.get)
-    )
-    : (second convert <$> Get.implementations)
-  where
-    convert f a m = f a (toNonNullMap m)
+get = implementationsFor
+    "MonoidMap.get"
+    (MonoidMap.get)
+    (Get.implementations)
+    (\f a m -> f a (toNonNullMap m))
 
 mapWithKey
     :: Test k v => [(String, (k -> v -> v) -> MonoidMap k v -> MonoidMap k v)]
-mapWithKey =
-    ( "MonoidMap.mapWithKey"
-    , (MonoidMap.mapWithKey)
-    )
-    : (second convert <$> MapWithKey.implementations)
-  where
-    convert f a m = fromNonNullMap (f a (toNonNullMap m))
+mapWithKey = implementationsFor
+    "MonoidMap.mapWithKey"
+    (MonoidMap.mapWithKey)
+    (MapWithKey.implementations)
+    (\f a m -> fromNonNullMap (f a (toNonNullMap m)))
+
+--------------------------------------------------------------------------------
+-- Utilities
+--------------------------------------------------------------------------------
+
+implementationsFor
+    :: String
+    -> function
+    -> [(String, alternative)]
+    -> (alternative -> function)
+    -> [(String, function)]
+implementationsFor name function alternatives convert =
+    (name, function) : (second convert <$> alternatives)
 
 --------------------------------------------------------------------------------
 -- Conversions
