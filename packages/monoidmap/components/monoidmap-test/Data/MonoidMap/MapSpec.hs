@@ -28,6 +28,7 @@ import Test.Common
     ( Key
     , Test
     , TestValueType (TestValueType)
+    , describeAll
     , makeSpec
     , prop
     , testValueTypesAll
@@ -41,6 +42,7 @@ import qualified Data.Foldable as F
 import qualified Data.Monoid.Null as Null
 import qualified Data.MonoidMap as MonoidMap
 import qualified Data.Set as Set
+import qualified Test.Implementations as Implementations
 
 spec :: Spec
 spec = describe "Mapping" $ do
@@ -51,45 +53,53 @@ spec = describe "Mapping" $ do
 specFor :: forall k v. Test k v => Proxy k -> Proxy v -> Spec
 specFor = makeSpec $ do
 
-    prop
-        "prop_map_asList"
-        (prop_map_asList @k @v)
-    prop
-        "prop_map_composition"
-        (prop_map_composition @k @v)
-    prop
-        "prop_map_composition_failure"
-        (prop_map_composition_failure @k @v)
-    prop
-        "prop_map_get"
-        (prop_map_get @k @v)
-    prop
-        "prop_map_get_total"
-        (prop_map_get_total @k @v)
-    prop
-        "prop_map_get_total_failure"
-        (prop_map_get_total_failure @k @v)
-    prop
-        "prop_mapKeys_asList"
-        (prop_mapKeys_asList @k @v)
-    prop
-        "prop_mapKeys_get"
-        (prop_mapKeys_get @k @v)
-    prop
-        "prop_mapKeysWith_asList"
-        (prop_mapKeysWith_asList @k @v)
-    prop
-        "prop_mapWithKey_asList"
-        (prop_mapWithKey_asList @k @v)
-    prop
-        "prop_mapWithKey_get"
-        (prop_mapWithKey_get @k @v)
-    prop
-        "prop_mapWithKey_get_total"
-        (prop_mapWithKey_get_total @k @v)
-    prop
-        "prop_mapWithKey_get_total_failure"
-        (prop_mapWithKey_get_total_failure @k @v)
+    describe "map" $ do
+        prop
+            "prop_map_asList"
+            (prop_map_asList @k @v)
+        prop
+            "prop_map_composition"
+            (prop_map_composition @k @v)
+        prop
+            "prop_map_composition_failure"
+            (prop_map_composition_failure @k @v)
+        prop
+            "prop_map_get"
+            (prop_map_get @k @v)
+        prop
+            "prop_map_get_total"
+            (prop_map_get_total @k @v)
+        prop
+            "prop_map_get_total_failure"
+            (prop_map_get_total_failure @k @v)
+
+    describe "mapKeys" $ do
+        prop
+            "prop_mapKeys_asList"
+            (prop_mapKeys_asList @k @v)
+        prop
+            "prop_mapKeys_get"
+            (prop_mapKeys_get @k @v)
+
+    describe "mapKeysWith" $ do
+        prop
+            "prop_mapKeysWith_asList"
+            (prop_mapKeysWith_asList @k @v)
+
+    describe "mapWithKey" $
+        describeAll Implementations.mapWithKey $ \mapWithKey -> do
+            prop
+                "prop_mapWithKey_asList"
+                (prop_mapWithKey_asList @k @v mapWithKey)
+            prop
+                "prop_mapWithKey_get"
+                (prop_mapWithKey_get @k @v mapWithKey)
+            prop
+                "prop_mapWithKey_get_total"
+                (prop_mapWithKey_get_total @k @v mapWithKey)
+            prop
+                "prop_mapWithKey_get_total_failure"
+                (prop_mapWithKey_get_total_failure @k @v mapWithKey)
 
 --------------------------------------------------------------------------------
 -- Mapping
@@ -228,10 +238,11 @@ prop_mapKeysWith_asList (applyFun2 -> c) (applyFun -> f) m =
 
 prop_mapWithKey_asList
     :: Test k v
-    => Fun (k, v) v
+    => ((k -> v -> v) -> MonoidMap k v -> MonoidMap k v)
+    -> Fun (k, v) v
     -> MonoidMap k v
     -> Property
-prop_mapWithKey_asList (applyFun2 -> f) m =
+prop_mapWithKey_asList mapWithKey (applyFun2 -> f) m =
     n ===
         ( MonoidMap.fromList
         . fmap (\(k, v) -> (k, (f k v)))
@@ -242,16 +253,17 @@ prop_mapWithKey_asList (applyFun2 -> f) m =
         (0 < nonNullCount n && nonNullCount n < nonNullCount m)
         "0 < nonNullCount n && nonNullCount n < nonNullCount m"
   where
-    n = MonoidMap.mapWithKey f m
+    n = mapWithKey f m
 
 prop_mapWithKey_get
     :: Test k v
-    => Fun (k, v) v
+    => ((k -> v -> v) -> MonoidMap k v -> MonoidMap k v)
+    -> Fun (k, v) v
     -> k
     -> MonoidMap k v
     -> Property
-prop_mapWithKey_get (applyFun2 -> f) k m =
-    MonoidMap.get k (MonoidMap.mapWithKey f m)
+prop_mapWithKey_get mapWithKey (applyFun2 -> f) k m =
+    MonoidMap.get k (mapWithKey f m)
     ===
     (if MonoidMap.nullKey k m then mempty else f k (MonoidMap.get k m))
     & cover 2
@@ -263,12 +275,13 @@ prop_mapWithKey_get (applyFun2 -> f) k m =
 
 prop_mapWithKey_get_total
     :: forall k v. Test k v
-    => Fun (k, v) v
+    => ((k -> v -> v) -> MonoidMap k v -> MonoidMap k v)
+    -> Fun (k, v) v
     -> k
     -> MonoidMap k v
     -> Property
-prop_mapWithKey_get_total (applyFun2 -> f0) k m =
-    MonoidMap.get k (MonoidMap.mapWithKey f m) === f k (MonoidMap.get k m)
+prop_mapWithKey_get_total mapWithKey (applyFun2 -> f0) k m =
+    MonoidMap.get k (mapWithKey f m) === f k (MonoidMap.get k m)
     & cover 2
         (MonoidMap.nullKey k m)
         "MonoidMap.nullKey k m"
@@ -280,13 +293,14 @@ prop_mapWithKey_get_total (applyFun2 -> f0) k m =
 
 prop_mapWithKey_get_total_failure
     :: Test k v
-    => Fun (k, v) v
+    => ((k -> v -> v) -> MonoidMap k v -> MonoidMap k v)
+    -> Fun (k, v) v
     -> k
     -> MonoidMap k v
     -> Property
-prop_mapWithKey_get_total_failure (applyFun2 -> f) k m =
+prop_mapWithKey_get_total_failure mapWithKey (applyFun2 -> f) k m =
     expectFailure $
-    MonoidMap.get k (MonoidMap.mapWithKey f m) === f k (MonoidMap.get k m)
+    MonoidMap.get k (mapWithKey f m) === f k (MonoidMap.get k m)
 
 --------------------------------------------------------------------------------
 -- Utilities
